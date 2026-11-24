@@ -5,16 +5,16 @@ m_ProjectFiles:
     m_ContentTrackingEnabled: 1
     m_ModificationDate:
       serializedVersion: 2
-      ticks: 639298856818701197
-    m_Hash: 4119611148
+      ticks: 639310856305768977
+    m_Hash: 4190434271
   m_LockFileStatus:
     m_FilePath: "C:/Github/GraduationWork-/GraduationWork\u2161/Packages/packages-lock.json"
     m_PathExists: 1
     m_ContentTrackingEnabled: 1
     m_ModificationDate:
       serializedVersion: 2
-      ticks: 639298856818793325
-    m_Hash: 2976249563
+      ticks: 639310856305799005
+    m_Hash: 219621074
 m_EmbeddedPackageManifests:
   m_ManifestsStatus: {}
 m_LocalPackages:
@@ -22,6 +22,97 @@ m_LocalPackages:
 m_ProjectPath: "C:/Github/GraduationWork-/GraduationWork\u2161/Packages"
 m_EditorVersion: 6000.3.18f1 (5ebeb53e4c07)
 m_ResolvedPackages:
+- packageId: com.unity.2d.sprite@1.0.0
+  testable: 0
+  isDirectDependency: 1
+  version: 1.0.0
+  source: 2
+  resolvedPath: "C:\\Github\\GraduationWork-\\GraduationWork\u2161\\Library\\PackageCache\\com.unity.2d.sprite@d8bb22511404"
+  assetPath: Packages/com.unity.2d.sprite
+  name: com.unity.2d.sprite
+  displayName: 2D Sprite
+  author:
+    name: 
+    email: 
+    url: 
+  category: 2D
+  type: 
+  description: Use Unity Sprite Editor Window to create and edit Sprite asset properties
+    like pivot, borders and Physics shape
+  errors: []
+  versions:
+    all:
+    - 1.0.0
+    compatible:
+    - 1.0.0
+    recommended: 1.0.0
+    deprecated: []
+  dependencies: []
+  resolvedDependencies: []
+  keywords:
+  - 2d
+  - sprite
+  - sprite editor window
+  registry:
+    id: main
+    name: 
+    url: https://packages.unity.com
+    scopes: []
+    isDefault: 1
+    capabilities: 7
+    configSource: 0
+    compliance:
+      status: 0
+      violations: []
+  hideInEditor: 1
+  entitlements:
+    licensingModel: 0
+  isAssetStorePackage: 0
+  datePublishedTicks: 0
+  documentationUrl: 
+  hasRepository: 0
+  repository:
+    type: 
+    url: 
+    revision: 
+    path: 
+  unityLifecycle:
+    version: 1.0.0
+    nextVersion: 
+    recommendedVersion: 
+    isDeprecated: 0
+    deprecationMessage: 
+    isDiscoverable: 1
+  isDeprecated: 0
+  deprecationMessage: 
+  git:
+    hash: 
+    revision: 
+  upmReserved: 
+  signature:
+    status: 0
+    reason: 
+    attestation:
+      format: 
+      publishingChannel: 
+      entitlementKeys: []
+      ownerOrgName: 
+      ownerOrgId: 
+      publisherName: 
+    errorCode: 
+  assetStore:
+    productId: 
+  fingerprint: d8bb225114049aac1303df91c1bade48c11fcc26
+  editorCompatibility:
+    compatibilityLevel: 0
+    minimumPackageVersion: 1.0.0
+    minimumUnityVersion: 2019.2
+  compliance:
+    status: 0
+    violation:
+      scopePatternExpression: 
+      message: 
+      readMoreLink: 
 - packageId: com.unity.ai.navigation@2.0.15
   testable: 0
   isDirectDependency: 1
@@ -73,12 +164,14 @@ m_ResolvedPackages:
     - 2.0.14
     - 2.0.15
     - 2.0.16
+    - 2.0.17
     compatible:
     - 2.0.13
     - 2.0.14
     - 2.0.15
     - 2.0.16
-    recommended: 2.0.16
+    - 2.0.17
+    recommended: 2.0.17
     deprecated: []
   dependencies:
   - name: com.unity.modules.ai
@@ -480,9 +573,11 @@ m_ResolvedPackages:
     - 3.0.39
     - 3.0.40
     - 3.1.0
+    - 3.1.1
     compatible:
     - 3.0.40
     - 3.1.0
+    - 3.1.1
     recommended: 3.0.40
     deprecated:
     - 3.0.37

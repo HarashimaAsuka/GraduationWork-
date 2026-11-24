@@ -9,6 +9,16 @@
     "C:\\Program Files\\6000.3.18f1\\Editor\\Data\\Resources\\PackageManager\\BuiltInPackages\\BuiltInPackagesCombined.sha1"
   ],
   "outputs": {
+    "com.unity.2d.sprite@1.0.0": {
+      "name": "com.unity.2d.sprite",
+      "displayName": "2D Sprite",
+      "resolvedPath": "C:\\Github\\GraduationWork-\\GraduationWorkⅡ\\Library\\PackageCache\\com.unity.2d.sprite@d8bb22511404",
+      "fingerprint": "d8bb225114049aac1303df91c1bade48c11fcc26",
+      "editorCompatibility": "2019.2.0a1",
+      "version": "1.0.0",
+      "source": "builtin",
+      "testable": false
+    },
     "com.unity.ai.navigation@2.0.15": {
       "name": "com.unity.ai.navigation",
       "displayName": "AI Navigation",
