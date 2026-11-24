@@ -32,6 +32,10 @@ namespace ShoryoumaTaxi
         [SerializeField] Image waterFill;
         [SerializeField] Image bossHpFill;
 
+        [Header("現在地メーター")]
+        [SerializeField] RectTransform locationTrack;
+        [SerializeField] RectTransform locationMarker;
+
         [Header("研修・バナー Text")]
         [SerializeField] Text tutorialHeaderText;
         [SerializeField] Text tutorialBodyText;
@@ -111,6 +115,8 @@ namespace ShoryoumaTaxi
             SetPanel(bossPanel, bossOn);
 
             if (isTitle || st == null) return;
+
+            UpdateLocationMeter();
 
             // ステージ名
             SetText(stageNameText, $"STAGE {st.no}　{st.name}");
@@ -226,6 +232,32 @@ namespace ShoryoumaTaxi
                     nextStageButton.gameObject.SetActive(resultOk && st.no < 4);
             }
         }
+
+
+        void UpdateLocationMeter()
+        {
+            if (locationTrack == null || locationMarker == null)
+                return;
+
+            // 地獄から現世までの進行度
+            float progress = Mathf.InverseLerp(START, END, y);
+
+            // バーの高さの半分
+            float halfHeight = locationTrack.rect.height * 0.5f;
+
+            // 現在地に合わせてマーカーを上下移動
+            float markerY = Mathf.Lerp(
+                -halfHeight,
+                halfHeight,
+                progress
+            );
+
+            locationMarker.anchoredPosition = new Vector2(
+                locationMarker.anchoredPosition.x,
+                markerY
+            );
+        }
+
 
         static void SetPanel(GameObject panel, bool active)
         {

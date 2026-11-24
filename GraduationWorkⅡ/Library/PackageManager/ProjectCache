@@ -5,16 +5,16 @@ m_ProjectFiles:
     m_ContentTrackingEnabled: 1
     m_ModificationDate:
       serializedVersion: 2
-      ticks: 639310856305768977
-    m_Hash: 4190434271
+      ticks: 639311012521746316
+    m_Hash: 1914066546
   m_LockFileStatus:
     m_FilePath: "C:/Github/GraduationWork-/GraduationWork\u2161/Packages/packages-lock.json"
     m_PathExists: 1
     m_ContentTrackingEnabled: 1
     m_ModificationDate:
       serializedVersion: 2
-      ticks: 639310856305799005
-    m_Hash: 219621074
+      ticks: 639311012521746316
+    m_Hash: 3532321896
 m_EmbeddedPackageManifests:
   m_ManifestsStatus: {}
 m_LocalPackages:
