@@ -3287,8 +3287,32 @@ MonoBehaviour:
   nextStageButton: {fileID: 1396224333}
   retryButton: {fileID: 611477002}
   resultToTitleButton: {fileID: 72761563}
-  cucumberPrefab: {fileID: 0}
-  nasuPrefab: {fileID: 0}
+  timerText: {fileID: 0}
+  titleCompanyText: {fileID: 0}
+  stageStarTexts:
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  resultStarsText: {fileID: 0}
+  bossHpTrailFill: {fileID: 0}
+  flashImage: {fileID: 0}
+  namePanel: {fileID: 0}
+  nameInput: {fileID: 0}
+  nameOkButton: {fileID: 0}
+  nameCancelButton: {fileID: 0}
+  titleRenameButton: {fileID: 0}
+  pauseRenameButton: {fileID: 0}
+  pauseRetryButton: {fileID: 0}
+  charmRetryButton: {fileID: 0}
+  sceneRole: 0
+  gameSceneName: IllegalTaxi_Game
+  titleSceneName: IllegalTaxi_Title
+  tuning: {fileID: 0}
+  stageAssets: []
+  models: {fileID: 0}
+  cucumberPrefab: {fileID: 2958967773987375685, guid: 7601cd538f89c114bbde80a3de58f7c8, type: 3}
+  nasuPrefab: {fileID: 897555783379002948, guid: 8be777479593b724887d9f6293ffffb0, type: 3}
   soulColorModels:
   - {fileID: 0}
   - {fileID: 0}
@@ -3298,6 +3322,7 @@ MonoBehaviour:
   conductorScale: 0.7
   conductorOffset: {x: 0, y: 0.45, z: 0}
   conductorEuler: {x: 0, y: 0, z: 0}
+  nameDraft: 
 --- !u!1 &1292233965
 GameObject:
   m_ObjectHideFlags: 0
