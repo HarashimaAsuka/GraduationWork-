@@ -3,7 +3,7 @@
 --- !u!162 &1
 EditorUserSettings:
   m_ObjectHideFlags: 0
-  serializedVersion: 5
+  serializedVersion: 4
   m_ConfigSettings:
     QuickInstaller_com.unity.purchasing_installRecorded:
       value: 2550581500
@@ -12,10 +12,10 @@ EditorUserSettings:
       value: 2550581500
       flags: 0
     RecentlyUsedSceneGuid-0:
-      value: 5a08575f5207595a0f5d59741173094444164f7d7d2a23317c7a4465bbe1646d
+      value: 5554500551565d5e54575b21427b0e444f1548297c2924652e7c1f66b7e4636e
       flags: 0
     RecentlyUsedSceneGuid-1:
-      value: 5554500551565d5e54575b21427b0e444f1548297c2924652e7c1f66b7e4636e
+      value: 5a08575f5207595a0f5d59741173094444164f7d7d2a23317c7a4465bbe1646d
       flags: 0
     RecentlyUsedSceneGuid-2:
       value: 54575752570d51025f5d0e27142506444316417a297823342e7d4d6ae6e4366f
@@ -40,4 +40,3 @@ EditorUserSettings:
   m_VCScanLocalPackagesOnConnect: 1
   m_ArtifactGarbageCollection: 1
   m_CompressAssetsOnImport: 1
-  m_VCAutoRevertUnchangedFiles: 0
