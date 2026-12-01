@@ -5,7 +5,7 @@ m_ProjectFiles:
     m_ContentTrackingEnabled: 1
     m_ModificationDate:
       serializedVersion: 2
-      ticks: 639311012521746316
+      ticks: 639316920912368627
     m_Hash: 1914066546
   m_LockFileStatus:
     m_FilePath: "C:/Github/GraduationWork-/GraduationWork\u2161/Packages/packages-lock.json"
@@ -13,7 +13,7 @@ m_ProjectFiles:
     m_ContentTrackingEnabled: 1
     m_ModificationDate:
       serializedVersion: 2
-      ticks: 639311012521746316
+      ticks: 639316920912498734
     m_Hash: 3532321896
 m_EmbeddedPackageManifests:
   m_ManifestsStatus: {}
@@ -1730,6 +1730,7 @@ m_ResolvedPackages:
     - 1.9.11
     - 1.9.12
     - 1.9.13
+    - 2.0.0-exp.1
     compatible:
     - 1.9.11
     - 1.9.12
