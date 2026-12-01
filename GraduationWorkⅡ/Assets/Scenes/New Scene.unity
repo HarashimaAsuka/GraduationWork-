@@ -3310,13 +3310,13 @@ MonoBehaviour:
   titleSceneName: IllegalTaxi_Title
   tuning: {fileID: 0}
   stageAssets: []
-  models: {fileID: 0}
+  models: {fileID: 11400000, guid: 2a7633bdfee68b746aec7768a2cb6f74, type: 2}
   cucumberPrefab: {fileID: 2958967773987375685, guid: 7601cd538f89c114bbde80a3de58f7c8, type: 3}
   nasuPrefab: {fileID: 897555783379002948, guid: 8be777479593b724887d9f6293ffffb0, type: 3}
   soulColorModels:
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
+  - {fileID: 919132149155446097, guid: 18e0b01870734d449b2045231ec960e3, type: 3}
+  - {fileID: 919132149155446097, guid: 77311f6028d50754da2ed05875e88c38, type: 3}
+  - {fileID: 919132149155446097, guid: 1a5800adf02f09c47862e7e5159ce5bc, type: 3}
   soulModelScale: 1.15
   conductorPrefab: {fileID: 0}
   conductorScale: 0.7

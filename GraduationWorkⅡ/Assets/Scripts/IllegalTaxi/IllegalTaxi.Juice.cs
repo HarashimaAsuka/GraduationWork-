@@ -208,12 +208,51 @@ namespace ShoryoumaTaxi
         GameObject MakePellet() => models != null && models.pellet != null ? Spawn(models.pellet) : ModelFactory.Pellet();
         GameObject MakeCuffs() => models != null && models.cuffs != null ? Spawn(models.cuffs) : ModelFactory.Cuffs();
         GameObject MakeCoin() => models != null && models.coin != null ? Spawn(models.coin) : ModelFactory.Coin();
+        
+        
         ModelFactory.ItemModel MakeItem(string kind)
         {
-            var pf = models == null ? null : kind == "water" ? models.itemWater : kind == "wind" ? models.itemWind : models.itemCharm;
-            if (pf == null) return ModelFactory.Item(kind);
+            Debug.Log($"[Item] kind = {kind}");
+
+            if (models == null)
+            {
+                Debug.LogError("[Item] TaxiModelsが設定されていません！");
+                return ModelFactory.Item(kind);
+            }
+
+            GameObject pf = null;
+
+            if (kind == "water")
+                pf = models.itemWater;
+            else if (kind == "wind")
+                pf = models.itemWind;
+            else if (kind == "charm")
+                pf = models.itemCharm;
+
+            if (pf == null)
+            {
+                Debug.LogError($"[Item] {kind} のPrefabが設定されていません！");
+                return ModelFactory.Item(kind);
+            }
+
+            Debug.Log($"[Item] 使用Prefab: {pf.name}");
+
             var root = Spawn(pf);
-            return new ModelFactory.ItemModel { root = root, model = root.transform.GetChild(0), spin = null, smoke = null };
+
+            return new ModelFactory.ItemModel
+            {
+                root = root,
+                model = root.transform.GetChild(0),
+                spin = null,
+                smoke = null
+            };
         }
+        // ModelFactory.ItemModel MakeItem(string kind)
+        // {
+        //     var pf = models == null ? null : kind == "water" ? models.itemWater : kind == "wind" ? models.itemWind : models.itemCharm;
+        //     if (pf == null) return ModelFactory.Item(kind);
+        //     var root = Spawn(pf);
+        //     return new ModelFactory.ItemModel { root = root, model = root.transform.GetChild(0), spin = null, smoke = null };
+        // }
     }
 }

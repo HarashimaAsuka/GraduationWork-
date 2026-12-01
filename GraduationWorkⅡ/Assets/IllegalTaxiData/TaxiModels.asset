@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ShoryoumaTaxi.TaxiModelSet
   junsa: {fileID: 0}
   patochin: {fileID: 0}
-  boss: {fileID: 919132149155446097, guid: 915085b430421a6439d1f1432a491350, type: 3}
-  glove: {fileID: 919132149155446097, guid: 025747bd535f2bd4e845517415bbfed9, type: 3}
+  boss: {fileID: 7444771893428984763, guid: b47b4b6c0e96ee14e96ff18db8a5871d, type: 3}
+  glove: {fileID: 3700255390965348057, guid: d4be6a3badf587c438a1d9eb1bb08aff, type: 3}
   pellet: {fileID: 0}
   cuffs: {fileID: 0}
   coin: {fileID: 0}
