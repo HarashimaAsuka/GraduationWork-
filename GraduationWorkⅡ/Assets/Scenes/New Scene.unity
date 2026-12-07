@@ -321,6 +321,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
+--- !u!224 &43315278 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 6147111551486717289, guid: bcded929b0ed32342aa35b6319f4cdb5, type: 3}
+  m_PrefabInstance: {fileID: 450407356}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &43705812
 GameObject:
   m_ObjectHideFlags: 0
@@ -3670,6 +3675,8 @@ MonoBehaviour:
   pauseRetryButton_add1207: {fileID: 0}
   charmRetryButton: {fileID: 0}
   companyNameInput: {fileID: 1646351349}
+  locationTrack: {fileID: 43315278}
+  locationMarker: {fileID: 1791796984}
   sceneRole: 0
   gameSceneName: IllegalTaxi_Game
   titleSceneName: IllegalTaxi_Title
@@ -4694,6 +4701,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
+--- !u!224 &1791796984 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 1325312190445596409, guid: bcded929b0ed32342aa35b6319f4cdb5, type: 3}
+  m_PrefabInstance: {fileID: 450407356}
+  m_PrefabAsset: {fileID: 0}
 --- !u!114 &1801835327 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 4505543184240621343, guid: bcded929b0ed32342aa35b6319f4cdb5, type: 3}

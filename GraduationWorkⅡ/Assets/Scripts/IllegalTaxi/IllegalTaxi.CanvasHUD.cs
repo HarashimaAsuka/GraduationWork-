@@ -81,6 +81,10 @@ namespace ShoryoumaTaxi
         [Header("社名変更欄")]
         [SerializeField] TMP_InputField companyNameInput;
 
+        [Header("現在地メーター")]
+        [SerializeField] RectTransform locationTrack;
+        [SerializeField] RectTransform locationMarker;
+
         bool CanvasHUDActive => useCanvasHUD && titlePanel != null;
 
         bool canvasButtonsBound;
@@ -279,6 +283,15 @@ namespace ShoryoumaTaxi
 
             if (isTitle || st == null) return;
 
+// 現在地メーター
+            if (isPlay || isPause)
+            {
+                RefreshLocationMeter();
+            }
+
+            // ステージ名
+            SetText(stageNameText, $"STAGE {st.no}　{st.name}");
+
             // ステージ名
             SetText(stageNameText, $"STAGE {st.no}　{st.name}");
             SetText(timerText, st.time > 0 && !st.boss ? $"夜明けまで {FmtTime(timeLeft)}" : "");
@@ -432,6 +445,35 @@ namespace ShoryoumaTaxi
         {
             isCredit = false;
             RefreshCanvasHUD();
+        }
+
+        /// <summary>
+        /// 現在地メーターを更新する
+        /// START = 地獄の門
+        /// END = 現世の門
+        /// </summary>
+        void RefreshLocationMeter()
+        {
+            if (locationTrack == null || locationMarker == null)
+                return;
+
+            // START～ENDの範囲を0～1に変換
+            float rate = Mathf.InverseLerp(START, END, y);
+
+            // メーターの高さを取得
+            float height = locationTrack.rect.height;
+
+            // 下端から上端へマーカーを移動
+            float markerY = Mathf.Lerp(
+                -height * 0.5f,
+                height * 0.5f,
+                rate
+            );
+
+            Vector2 pos = locationMarker.anchoredPosition;
+            pos.y = markerY;
+
+            locationMarker.anchoredPosition = pos;
         }
     }
 }
