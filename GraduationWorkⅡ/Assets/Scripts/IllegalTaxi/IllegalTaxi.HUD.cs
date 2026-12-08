@@ -16,6 +16,8 @@ namespace ShoryoumaTaxi
         static readonly Color cPaper = new Color(0.94f, 0.91f, 0.85f), cDim = new Color(0.65f, 0.62f, 0.71f), cGold = new Color(1f, 0.82f, 0.38f);
         static readonly Color cWater = new Color(0.42f, 0.77f, 0.91f), cHell = new Color(0.88f, 0.21f, 0.29f), cLantern = new Color(0.96f, 0.64f, 0.29f), cCard = new Color(0.075f, 0.067f, 0.106f, 0.85f);
 
+        bool nameEntryForStage = false;//1208フラグ追加
+
         void InitStyles()
         {
             if (sBody != null) return;
@@ -138,7 +140,7 @@ namespace ShoryoumaTaxi
             }
 
             // 社名を決める画面（Canvas 側に namePanel がなければ、ここで描く）
-            if (mode == Mode.Name && (!canvasMode || namePanel == null)) { DrawName(W, H); return; }
+            if (mode == Mode.Name && (!canvasMode || nameChangePanel == null)) { DrawName(W, H); return; }
 
             // Canvas UI使用時は旧画面を描画しない
             if (!canvasMode)

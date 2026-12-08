@@ -1,0 +1,293 @@
+diff --git "a/C:/Github/GraduationWork-/GraduationWork\342\205\241/Assets/Scripts/IllegalTaxi/IllegalTaxi.CanvasHUD.cs" "b/C:/Users/andri/Downloads/GraduationWork\342\205\241_UI1205/GraduationWork\342\205\241_UI1205/Assets/Scripts/IllegalTaxi/IllegalTaxi.CanvasHUD.cs"
+index 107de9127..cbfee8596 100644
+--- "a/C:/Github/GraduationWork-/GraduationWork\342\205\241/Assets/Scripts/IllegalTaxi/IllegalTaxi.CanvasHUD.cs"
++++ "b/C:/Users/andri/Downloads/GraduationWork\342\205\241_UI1205/GraduationWork\342\205\241_UI1205/Assets/Scripts/IllegalTaxi/IllegalTaxi.CanvasHUD.cs"
+@@ -1,6 +1,6 @@
+-
+ using UnityEngine;
+ using UnityEngine.UI;
++using TMPro;
+ 
+ namespace ShoryoumaTaxi
+ {
+@@ -11,6 +11,9 @@ namespace ShoryoumaTaxi
+ 
+         [Header("画面 Panel")]
+         [SerializeField] GameObject titlePanel;
++        [SerializeField] GameObject stageSelectPanel;
++        [SerializeField] GameObject nameChangePanel;
++        [SerializeField] GameObject CreditPanel;
+         [SerializeField] GameObject gamePanel;
+         [SerializeField] GameObject pausePanel;
+         [SerializeField] GameObject resultPanel;
+@@ -19,13 +22,13 @@ namespace ShoryoumaTaxi
+         [SerializeField] GameObject bossPanel;
+ 
+         [Header("ゲーム中の Text")]
+-        [SerializeField] Text stageNameText;
+-        [SerializeField] Text fareText;
+-        [SerializeField] Text waterText;
+-        [SerializeField] Text objectiveText;
+-        [SerializeField] Text riderText;
+-        [SerializeField] Text distanceText;
+-        [SerializeField] Text bossHpText;
++        [SerializeField] TMP_Text stageNameText;
++        [SerializeField] TMP_Text fareText;
++        [SerializeField] TMP_Text waterText;
++        [SerializeField] TMP_Text objectiveText;
++        [SerializeField] TMP_Text riderText;
++        [SerializeField] TMP_Text distanceText;
++        [SerializeField] TMP_Text bossHpText;
+ 
+         [Header("ゲーム中の Gauge（Image Type = Filled）")]
+         [SerializeField] Image fareFill;
+@@ -33,39 +36,37 @@ namespace ShoryoumaTaxi
+         [SerializeField] Image bossHpFill;
+ 
+         [Header("研修・バナー Text")]
+-        [SerializeField] Text tutorialHeaderText;
+-        [SerializeField] Text tutorialBodyText;
+-        [SerializeField] Text bannerMainText;
+-        [SerializeField] Text bannerSubText;
++        [SerializeField] TMP_Text tutorialHeaderText;
++        [SerializeField] TMP_Text tutorialBodyText;
++        [SerializeField] TMP_Text bannerMainText;
++        [SerializeField] TMP_Text bannerSubText;
+ 
+         [Header("タイトル・リザルト Text")]
+-        [SerializeField] Text resultStageText;
+-        [SerializeField] Text resultTitleText;
+-        [SerializeField] Text resultBodyText;
+-        [SerializeField] Text resultStatsText;
++        [SerializeField] TMP_Text resultStageText;
++        [SerializeField] TMP_Text resultTitleText;
++        [SerializeField] TMP_Text resultBodyText;
++        [SerializeField] TMP_Text resultStatsText;
+ 
+         [Header("タイトル画面のステージ選択ボタン")]
+         [SerializeField] Button[] stageButtons = new Button[4];
+ 
+         [Header("画面遷移ボタン")]
++        [SerializeField] Button startButton;              
++        [SerializeField] Button stageSelectBackButton;
++        [SerializeField] Button companyNameButton;
++        [SerializeField] Button nameChangeBackButton;
++        [SerializeField] Button creditButton;
++        [SerializeField] Button creditBackButton;    
+         [SerializeField] Button resumeButton;
++        [SerializeField] Button pauseRetryButton;
+         [SerializeField] Button pauseToTitleButton;
+         [SerializeField] Button nextStageButton;
+         [SerializeField] Button retryButton;
+         [SerializeField] Button resultToTitleButton;
+ 
+-        // ---- v43 で増えたもの（どれも空でよい。入れたものだけ使われる） ----
+-        [Header("v43：制限時間・星・社名（空でもよい）")]
+-        [SerializeField] Text timerText;              // 夜明けまで 2:30
+-        [SerializeField] Text titleCompanyText;       // ○○タクシー 地獄営業所
+-        [SerializeField] Text[] stageStarTexts = new Text[4];   // タイトルの各ステージの ★★☆ ベスト
+-        [SerializeField] Text resultStarsText;        // リザルトの ★★☆ ベスト更新！
+-        [SerializeField] Image bossHpTrailFill;       // 決戦：減った分が白く残るバー（bossHpFill の後ろに置く）
+-        [SerializeField] Image flashImage;            // 画面全体の白い閃光（全画面の白い Image、Raycast Target はオフ）
+-        [SerializeField] GameObject namePanel;        // 社名を決める画面（空なら IMGUI で出す）
+-        [SerializeField] InputField nameInput;
+-        [SerializeField] Button nameOkButton, nameCancelButton;
+-        [SerializeField] Button titleRenameButton, pauseRenameButton, pauseRetryButton, charmRetryButton;
++        [Header("社名変更欄")]
++        [SerializeField] TMP_InputField companyNameInput;
++
+ 
+         bool CanvasHUDActive => useCanvasHUD && titlePanel != null;
+ 
+@@ -81,7 +82,9 @@ namespace ShoryoumaTaxi
+                 for (int i = 0; i < stageButtons.Length; i++)
+                 {
+                     int stageNo = i + 1;
+-                    if (stageButtons[i] == null) continue;
++
++                    if (stageButtons[i] == null)
++                        continue;
+ 
+                     stageButtons[i].onClick.AddListener(
+                         () => BeginStage(stageNo)
+@@ -89,17 +92,59 @@ namespace ShoryoumaTaxi
+                 }
+             }
+ 
++            Bind(startButton, OpenStageSelect);
++
++            // V43標準
++            Bind(companyNameButton, OpenNameMenu);
++
++
++            Bind(nameChangeBackButton, BackToTitle);
++            Bind(stageSelectBackButton, BackToTitle);
++
++            Bind(creditButton, OpenCredit);
++            Bind(creditBackButton, BackToTitle);
++
+             Bind(resumeButton, Resume);
++
++            // V43標準
++            Bind(pauseRetryButton, Retry);
++
+             Bind(pauseToTitleButton, ToTitle);
+-            Bind(nextStageButton, () => StartStage(st.no + 1));
++
++            Bind(nextStageButton,
++                () => BeginStage(st.no + 1));
++
+             Bind(retryButton, Retry);
++
+             Bind(resultToTitleButton, ToTitle);
+-            Bind(pauseRetryButton, Retry);
+-            Bind(charmRetryButton, RetryWithCharm);
+-            Bind(titleRenameButton, OpenName);
+-            Bind(pauseRenameButton, OpenName);
+-            Bind(nameOkButton, () => { if (nameInput != null) nameDraft = nameInput.text; CloseName(true); });
+-            Bind(nameCancelButton, () => CloseName(false));
++        }
++
++        void OpenStageSelect()
++        {
++            mode = Mode.StageSelect;
++        }
++
++        public void ConfirmCompanyName()
++        {
++            if(companyNameInput != null)
++                nameDraft = companyNameInput.text;
++
++            CloseName(true);
++        }
++
++        public void CancelCompanyName()
++        {
++            CloseName(false);
++        }
++
++        void OpenCredit()
++        {
++            mode = Mode.Credit;
++        }
++
++        void BackToTitle()
++        {
++            mode = Mode.Title;
+         }
+ 
+         static void Bind(Button button, UnityEngine.Events.UnityAction action)
+@@ -110,44 +155,61 @@ namespace ShoryoumaTaxi
+         
+         void RefreshCanvasHUD()
+         {
+-            bool isTitle = mode == Mode.Title;
+-            bool isPlay = mode == Mode.Play;
+-            bool isPause = mode == Mode.Pause;
+-            bool isResult = mode == Mode.Result;
+-
+-            SetPanel(titlePanel, isTitle);
+-            SetPanel(gamePanel, isPlay || isPause);
+-            SetPanel(pausePanel, isPause);
+-            SetPanel(resultPanel, isResult);
++            bool isTitle       = mode == Mode.Title;
++            bool isStageSelect = mode == Mode.StageSelect;
+             bool isName = mode == Mode.Name;
+-            if (namePanel != null)
++
++            /*if(isName && companyNameInput.text == "")
+             {
+-                if (isName && !namePanel.activeSelf && nameInput != null) nameInput.text = nameDraft;
+-                SetPanel(namePanel, isName);
++                companyNameInput.text = nameDraft;
+             }
+-            if (flashImage != null) { var fc = flashImage.color; fc.a = (isPlay || isPause) ? Mathf.Clamp01(hurtFlash * 2.5f) * 0.35f : 0; flashImage.color = fc; }
+-            SetText(titleCompanyText, $"{TaxiSession.CoName}タクシー 地獄営業所");
+-            if (stageStarTexts != null)
+-                for (int i = 0; i < stageStarTexts.Length && i < 4; i++)
+-                {
+-                    int s = TaxiSession.Stars(i + 1);
+-                    SetText(stageStarTexts[i], s > 0 ? $"{new string('★', s)}{new string('☆', 3 - s)}　ベスト {TaxiSession.Best(i + 1)}" : "まだ遊んでいない");
+-                }
++            if(isName && companyNameInput != null)
++            {
++                if(companyNameInput.text != nameDraft)
++                    companyNameInput.text = nameDraft;
++            }*/
++
++            bool isCredit      = mode == Mode.Credit;
++            bool isPlay        = mode == Mode.Play;
++            bool isPause       = mode == Mode.Pause;
++            bool isResult      = mode == Mode.Result;
++
++            SetPanel(titlePanel,       isTitle);
++            SetPanel(stageSelectPanel, isStageSelect);
++            SetPanel(nameChangePanel,  isName);
++            SetPanel(CreditPanel,      isCredit);
++
++            SetPanel(gamePanel,   isPlay || isPause);
++            SetPanel(pausePanel,  isPause);
++            SetPanel(resultPanel, isResult);
++
++            bool tutorialOn =
++                isPlay &&
++                tipCur != null &&
++                st != null &&
++                st.tutorial;
+ 
+-            bool tutorialOn = isPlay && tipCur != null && st != null && st.tutorial;
+             SetPanel(tutorialPanel, tutorialOn);
+ 
+-            bool bannerOn = (isPlay || isPause) && bannerT > 0;
++            bool bannerOn =
++                (isPlay || isPause) &&
++                bannerT > 0;
++
+             SetPanel(bannerPanel, bannerOn);
+ 
+-            bool bossOn = isPlay && st != null && st.boss && B != null;
++            bool bossOn =
++                isPlay &&
++                st != null &&
++                st.boss &&
++                B != null;
++
+             SetPanel(bossPanel, bossOn);
+ 
+-            if (isTitle || st == null) return;
++            if (isTitle || st == null)
++                return;
+ 
+             // ステージ名
+             SetText(stageNameText, $"STAGE {st.no}　{st.name}");
+-            SetText(timerText, st.time > 0 && !st.boss ? $"夜明けまで {FmtTime(timeLeft)}" : "");
+ 
+             // 売上
+             SetText(fareText, $"売上　{fare} / {st.goal}文");
+@@ -222,7 +284,6 @@ namespace ShoryoumaTaxi
+                     bossHpFill,
+                     bossHpMax > 0 ? (float)bossHp / bossHpMax : 0
+                 );
+-                SetFill(bossHpTrailFill, bossHpMax > 0 ? hpTrail / bossHpMax : 0);
+             }
+ 
+             // 研修の説明
+@@ -259,9 +320,6 @@ namespace ShoryoumaTaxi
+ 
+                 if (nextStageButton != null)
+                     nextStageButton.gameObject.SetActive(resultOk && st.no < 4);
+-                if (charmRetryButton != null)
+-                    charmRetryButton.gameObject.SetActive(offerCharmRetry);
+-                SetText(resultStarsText, resultOk ? $"{new string('★', resultStars)}{new string('☆', 3 - resultStars)}" + (resultNewBest ? "　ベスト更新！" : "") : "");
+             }
+         }
+ 
+@@ -271,7 +329,7 @@ namespace ShoryoumaTaxi
+                 panel.SetActive(active);
+         }
+ 
+-        static void SetText(Text target, string value)
++        static void SetText(TMP_Text target, string value)
+         {
+             if (target != null)
+                 target.text = value;
