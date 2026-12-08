@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5e4a7d8fb3274a9badf52d9d68b32232, type: 3}
   m_Name: TaxiModels
   m_EditorClassIdentifier: Assembly-CSharp::ShoryoumaTaxi.TaxiModelSet
-  junsa: {fileID: 919132149155446097, guid: 65d7ec216ff55eb4bad4f7b95f44a882, type: 3}
-  patochin: {fileID: 919132149155446097, guid: 9e63ab5916ee3e443b425f1f19e5b833, type: 3}
+  junsa: {fileID: 0}
+  patochin: {fileID: 0}
   boss: {fileID: 7444771893428984763, guid: b47b4b6c0e96ee14e96ff18db8a5871d, type: 3}
   glove: {fileID: 3700255390965348057, guid: d4be6a3badf587c438a1d9eb1bb08aff, type: 3}
   pellet: {fileID: 0}
