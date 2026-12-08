@@ -3690,7 +3690,7 @@ MonoBehaviour:
   - {fileID: 919132149155446097, guid: 77311f6028d50754da2ed05875e88c38, type: 3}
   - {fileID: 919132149155446097, guid: 1a5800adf02f09c47862e7e5159ce5bc, type: 3}
   soulModelScale: 1.15
-  conductorPrefab: {fileID: 0}
+  conductorPrefab: {fileID: 919132149155446097, guid: c53f8b5121ecf964bb712c558ed030c9, type: 3}
   conductorScale: 0.7
   conductorOffset: {x: 0, y: 0.45, z: 0}
   conductorEuler: {x: 0, y: 0, z: 0}
