@@ -364,13 +364,7 @@ namespace ShoryoumaTaxi
         int pendingStage = 1;
         public void BeginStage(int no)
         {
-            if (string.IsNullOrEmpty(TaxiSession.CompanyName))
-            {
-                pendingStage = no;
-                OpenName(true);
-                return;
-            }
-
+            if (string.IsNullOrEmpty(TaxiSession.CompanyName)) { pendingStage = no; OpenName(); return; }
             StartStage(no);
         }
         void StartStage(int no, bool withCharm = false)
@@ -399,67 +393,14 @@ namespace ShoryoumaTaxi
         // ---- 社名（「○○タクシー」の○○）。はじめて営業するときに決める ----
         public string nameDraft = "";
         Mode nameBack = Mode.Title;
-        // 通常の社名変更ボタンから呼び出す
-        public void OpenName()
-        {
-            OpenName(false);
-        }
-
-        // 初回社名入力か、通常の社名変更かを区別する
-        void OpenName(bool forStage)
-        {
-            Debug.Log("[IllegalTaxi] OpenName実行");
-
-            nameEntryForStage = forStage;
-
-            nameBack = mode;
-            nameDraft = TaxiSession.CompanyName;
-            mode = Mode.Name;
-
-            RefreshCanvasHUD();
-        }
-
+        public void OpenName() { nameBack = mode == Mode.Name ? Mode.Title : mode; nameDraft = TaxiSession.CompanyName; mode = Mode.Name; }
         public void CloseName(bool ok)
         {
-            if (ok)
-            {
-                string trimmed = nameDraft.Trim();
-
-                TaxiSession.CompanyName = string.IsNullOrWhiteSpace(trimmed)
-                    ? "精霊馬"
-                    : trimmed.Substring(0, Mathf.Min(8, trimmed.Length));
-            }
-
-            // 初回社名入力の場合だけステージを開始
-            if (ok && nameEntryForStage && pendingStage > 0)
-            {
-                int n = pendingStage;
-
-                pendingStage = 0;
-                nameEntryForStage = false;
-
-                StartStage(n);
-                return;
-            }
-
-            // 通常の社名変更
-            pendingStage = 0;
-            nameEntryForStage = false;
-
-            if (ok)
-            {
-                mode = Mode.Title;
-                isStageSelect = false;
-                isCredit = false;
-            }
-            else
-            {
-                mode = nameBack;
-            }
-
-            RefreshCanvasHUD();
+            if (ok) TaxiSession.CompanyName = string.IsNullOrWhiteSpace(nameDraft) ? "精霊馬" : nameDraft.Trim().Substring(0, Mathf.Min(8, nameDraft.Trim().Length));
+            mode = nameBack;
+            if (!ok) pendingStage = 0;
+            if (ok && nameBack == Mode.Title && pendingStage > 0) { int n = pendingStage; pendingStage = 0; StartStage(n); }
         }
-
         void Pause() { mode = Mode.Pause; bgm.Pause(true); }
         void Resume() { mode = Mode.Play; cool = Mathf.Max(cool, 0.35f); bgm.Pause(false); }
 
@@ -1009,18 +950,5 @@ namespace ShoryoumaTaxi
         static float Hyp(float a, float b) => Mathf.Sqrt(a * a + b * b);
         static float Smooth(float k) { k = Mathf.Clamp01(k); return k * k * (3 - 2 * k); }
         static float EaseOut(float x) => 1 - (1 - x) * (1 - x);
-
-        public void CancelCompanyName()
-        {
-            CloseName(false);
-        }
-
-        public void ConfirmCompanyName()
-        {
-            if (nameInput != null)
-                nameDraft = nameInput.text;
-
-            CloseName(true);
-        }
     }
 }
