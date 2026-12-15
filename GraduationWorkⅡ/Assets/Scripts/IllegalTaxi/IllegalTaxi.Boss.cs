@@ -273,10 +273,10 @@ namespace ShoryoumaTaxi
                 if (ph != B.phase)
                 {
                     B.phase = ph; B.mode = "idle"; B.spiral = 0; B.cd = 1.8f; B.relY = 24; B.stunT = 0;
-                    water = Mathf.Min(100, water + 30); Juice(0.2f, 'l'); hurtFlash = 0.25f; se.Play(se.bell); se.Play(se.roar);
+                    fare += 30; PopAt(px, y, pz, "お賽銭 +30文", ModelFactory.Hex(0xffd060), 28); Juice(0.2f, 'l'); hurtFlash = 0.25f; se.Play(se.bell); se.Play(se.roar);
                     foreach (var h in B.hands) { h.dead = false; h.hp = HAND_HP; h.mode = "idle"; }
-                    if (ph == 2) Banner("二の段", "大警部が本気を出した！（水分 +30）", ModelFactory.Hex(0xff8a7a), 2.6f);
-                    else { Banner("三の段", "護衛のパト提灯が塩をはじく。先に護衛を祓え（水分 +30）", ModelFactory.Hex(0xff8a7a), 2.6f); SpawnGuards(); }
+                    if (ph == 2) Banner("二の段", "大警部が本気を出した！（お賽銭 +30文）", ModelFactory.Hex(0xff8a7a), 2.6f);
+                    else { Banner("三の段", "護衛が塩をはじく。先に護衛を祓え（お賽銭 +30文）", ModelFactory.Hex(0xff8a7a), 2.6f); SpawnGuards(); }
                 }
                 float sp = ph == 1 ? 1 : ph == 2 ? 1.3f : 1.55f;
                 B.stunT = Mathf.Max(0, B.stunT - dt);

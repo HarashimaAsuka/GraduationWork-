@@ -39,12 +39,13 @@ namespace ShoryoumaTaxi
             camGap += (Mathf.Lerp(CAM_BACK, DOWN_GAP, bks) - camGap) * (1 - Mathf.Exp(-3 * frameDt));
             float speedK = Mathf.Clamp01((Mathf.Abs(vel) - 8) / 12f);
             cam.fieldOfView = FOV_UP + speedK * 8 + (wind > 0 ? 18 * Mathf.Min(1, wind) : 0);
-            RenderSettings.fogStartDistance = camGap + 16; RenderSettings.fogEndDistance = Mathf.Lerp(110, 170, Mathf.Clamp01((f - 0.55f) * 3));
+            // β版：霧は遠くだけ（敵や魂がはっきり見える距離を広げた）。TaxiTuning の【霧の始まり】【霧の終わり】で調整
+            RenderSettings.fogStartDistance = camGap + T.fogNear; RenderSettings.fogEndDistance = T.fogFar + Mathf.Lerp(0, 60, Mathf.Clamp01((f - 0.55f) * 3));
             float follow = 1 - Mathf.Exp(-7 * frameDt);
             // スターフォックス式：カメラは自機の真後ろにほぼ付いていく（照準＝画面の真ん中がぶれない）
             float camK = 1 - Mathf.Exp(-12 * frameDt);
-            camFX += (px * 0.8f - camFX) * camK; camFZ += (pz * 0.85f - camFZ) * camK;
-            float camUp = Mathf.Lerp(2.6f, 4.5f, bks);   // 自機を画面の少し下に置いて、照準と重ならないように
+            camFX += (0 - camFX) * camK; camFZ += (0 - camFZ) * camK;   // β版：カメラは道の真ん中に固定（自機を追わない）
+            float camUp = Mathf.Lerp(CAM_FIX_UP, 3.0f, bks);
             float near = back && bossM.root.activeSelf && !st.boss ? Mathf.Clamp01(1 - (bossY - y) / 30f) : 0;
             float sh = frozen ? 0 : ShakeNow() + near * 0.12f, shX = shakeKind == 's' && shake > 0 ? (frozen ? 0 : near * 0.12f) : sh;   // 小さい揺れは縦だけ
             float cy0 = y - camGap, baseX = Road.Cx(y), baseZ = Road.Cz(y);
@@ -77,7 +78,7 @@ namespace ShoryoumaTaxi
             tr.localScale = Vector3.one * Mathf.Lerp(1f, 1.35f, bks) * (1 - 0.35f * morph);
             steed.cucumber.transform.localScale = Vector3.one * Mathf.Max(0.001f, 1 - bks);
             steed.nasu.transform.localScale = Vector3.one * Mathf.Max(0.001f, bks);
-            float dry = Mathf.Clamp01(1 - water / 100f); var dryCol = new Color(0.6f, 0.56f, 0.4f);
+            float dry = 0; var dryCol = new Color(0.6f, 0.56f, 0.4f);   // β版：水分をなくしたので、干からびた色にはしない
             Mats.SetColor(ModelFactory.CucumberMat, Color.Lerp(new Color(0.37f, 0.61f, 0.25f), dryCol, dry * 0.7f));
             Mats.SetColor(ModelFactory.NasuMat, Color.Lerp(new Color(0.23f, 0.12f, 0.37f), dryCol, dry * 0.7f));
             for (int i = 0; i < steed.cucLegs.Length; i++) steed.cucLegs[i].localEulerAngles = new Vector3(Mathf.Sin(stepT + (i % 2 == 1 ? Mathf.PI : 0) + (i > 1 ? 0.6f : 0)) * 40f, 0, 0);
@@ -96,9 +97,11 @@ namespace ShoryoumaTaxi
             for (int i = 0; i < RIDER_SHOW; i++)
             {
                 bool on = i < riders.Count; SetVis(riderGo[i], on); if (!on) continue;
-                if (riderRare[i] != riders[i]) { ModelFactory.SetSoulRare(riderGo[i], riders[i]); riderRare[i] = riders[i]; }
+                if (riderRare[i] != riders[i]) { ModelFactory.SetSoulRare(riderGo[i], riders[i]); riderRare[i] = riders[i]; HideSoulGlow(riderGo[i]); }   // β版：乗せた魂は後光を消す
                 riderGo[i].transform.rotation = Quaternion.LookRotation(-cam.transform.forward, cam.transform.up);
-                riderGo[i].transform.localPosition = new Vector3(i % 2 == 1 ? -0.2f : 0.2f, 1.0f + Mathf.Sin(t * 3 + i) * 0.06f, 0.35f - (i / 2) * 0.36f);
+                // β版：乗せた魂は車掌のうしろ（馬の背）に左右2列で並べる。車掌と重ならないよう少し離す
+                var cp = conductorRoot.localPosition;
+                riderGo[i].transform.localPosition = new Vector3(i % 2 == 1 ? -0.3f : 0.3f, cp.y + 0.05f + Mathf.Sin(t * 3 + i) * 0.04f, cp.z - 0.62f - (i / 2) * 0.36f);
             }
 
             // ---- 魂・警察・弾・アイテム・小銭・塩 ----
@@ -108,6 +111,8 @@ namespace ShoryoumaTaxi
                 float a = s.y - y < 140 ? FadeFor(s.y) : 0; SetVis(s.go, a > 0.01f); if (a <= 0.01f) continue;
                 var p = Road.WP(s.x, s.y + Mathf.Sin(t * 1.8f + s.ph) * 0.25f, s.z);
                 s.go.transform.SetPositionAndRotation(p, FaceCam(p)); s.go.transform.localScale = Vector3.one * 1.1f * a;
+                var rays = s.go.transform.Find("後光");   // 後光がゆっくり回って脈打つ
+                if (rays != null) { rays.localEulerAngles = new Vector3(0, 0, t * 20f + s.ph * 57f); rays.localScale = Vector3.one * (1 + 0.08f * Mathf.Sin(t * 4 + s.ph)); }
             }
             foreach (var c in cops)
             {
@@ -131,12 +136,13 @@ namespace ShoryoumaTaxi
             {
                 if (it.taken) continue;
                 float a = FadeFor(it.y); SetVis(it.im.root, a > 0.01f);
-                bool tag = a > 0.01f && Mathf.Abs(it.y - y) < 50; SetVis(it.tag.root, tag);
+                bool tag = st.tutorial && a > 0.01f && Mathf.Abs(it.y - y) < 50; SetVis(it.tag.root, tag);   // β版：名前の札は研修だけ
                 if (a <= 0.01f) continue;
                 var p = Road.WP(it.x, it.y + Mathf.Sin(t * 2 + it.y) * 0.2f, it.z);
                 it.im.root.transform.SetPositionAndRotation(p, FaceCam(p)); it.im.root.transform.localScale = Vector3.one * a;
                 it.im.model.localEulerAngles = new Vector3(0, t * 92f, 0);
                 if (it.im.spin != null) it.im.spin.localEulerAngles = new Vector3(0, 0, t * 344f);
+                ItemRing(it.im.root, a);   // β版：アイテムは金の輪で囲む
                 if (tag) { var q = p + cam.transform.up * 2.6f; it.tag.root.transform.SetPositionAndRotation(q, Quaternion.LookRotation(cam.transform.forward, cam.transform.up)); }
             }
             foreach (var cn in coins)
@@ -150,13 +156,8 @@ namespace ShoryoumaTaxi
 
             // ---- ねらいの輪：塩が飛ぶ先。線上に敵がいると赤くなる ----
             {
-                bool aiming = playing && !over && phase != "alarm", locked = false;
-                if (aiming)
-                {
-                    foreach (var c in cops) if (!c.dead && c.mode != "enter" && InLine(c.y, c.x, c.z, c.r)) locked = true;
-                    if (bossM.root.activeSelf && phase == "back" && InLine(bossY, bossX, bossZ, 3.6f)) locked = true;
-                    if (B != null) { foreach (var h in B.hands) if (!h.dead && InLine(h.y, h.x, h.z, 1.8f)) locked = true; foreach (var g in B.guards) if (!g.dead && InLine(g.y, g.x, g.z, 1.4f)) locked = true; }
-                }
+                bool aiming = playing && !over && phase != "alarm";
+                bool locked = aiming && AimTarget(out var _aimQ);   // β版：照準の下にいる敵＝撃てば当たる敵
                 UpdateJuiceView(frozen ? 0 : frameDt, aiming, locked);   // 照準は1つだけ（IllegalTaxi.Juice.cs）
             }
 

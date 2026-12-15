@@ -29,7 +29,10 @@ namespace ShoryoumaTaxi
 
         [Header("そのほか")]
         [Tooltip("【制限時間倍率】")] public float timeMul = 1f;
-        [Tooltip("【塩1発の水分】")] public float saltWater = 0.25f;
+        [Tooltip("【塩1発の水分】β版から使わない（塩は撃ち放題）")] public float saltWater = 0.25f;
+        [Header("霧（β版）")]
+        [Tooltip("【霧の始まり】カメラから自機までの距離＋この距離から霧がかかる")] public float fogNear = 45f;
+        [Tooltip("【霧の終わり】これより遠くは霧で見えない")] public float fogFar = 210f;
         [Tooltip("【ヒットストップ倍率】0 で止まらない")] public float hitstopMul = 1f;
         [Tooltip("【画面の揺れ倍率】0 で揺れない")] public float shakeMul = 1f;
     }

@@ -294,15 +294,17 @@ namespace ShoryoumaTaxi
 
             // ステージ名
             SetText(stageNameText, $"STAGE {st.no}　{st.name}");
-            SetText(timerText, st.time > 0 && !st.boss ? $"夜明けまで {FmtTime(timeLeft)}" : "");
+            // β版：制限時間はなし（Canvas の残り時間の表示は隠す）
+            if (timerText != null && timerText.gameObject.activeSelf != USE_TIME) timerText.gameObject.SetActive(USE_TIME);
+            if (USE_TIME) SetText(timerText, st.time > 0 && !st.boss ? $"夜明けまで {FmtTime(timeLeft)}" : "");
 
             // 売上
-            SetText(fareText, $"売上　{fare} / {st.goal}文");
-            SetFill(fareFill, st.goal > 0 ? (float)fare / st.goal : 0);
+            SetText(fareText, st.boss ? $"所持金　{fare}文" : $"売上　{fare} / {st.goal}文");
+            SetFill(fareFill, st.boss ? fare / (float)BOSS_PURSE : st.goal > 0 ? (float)fare / st.goal : 0);
 
-            // 水分
-            SetText(waterText, $"水分　{Mathf.RoundToInt(water)}%");
-            SetFill(waterFill, water / 100f);
+            // 水分：β版でなくした（Canvas の水分ゲージは消すか、非表示にしておく）
+            if (waterText != null && waterText.gameObject.activeSelf) waterText.gameObject.SetActive(false);
+            if (waterFill != null && waterFill.gameObject.activeSelf) waterFill.gameObject.SetActive(false);
 
             // 現在の目的
             bool outP = phase == "out";
@@ -312,9 +314,9 @@ namespace ShoryoumaTaxi
             string objective = st.boss
                 ? $"大警部を塩で祓え！　地獄の門まで あと{toHell}丈"
                 : outP
-                    ? (riders.Count > 0
-                        ? $"現世の門へ　あと{toEnd}丈"
-                        : "罪人の魂を乗せて、現世の門へ")
+                    ? (fare < st.goal
+                        ? $"魂を乗せて稼げ！　目標まで あと{st.goal - fare}文"
+                        : $"目標達成！　現世の門へ　あと{toEnd}丈")
                     : phase == "alarm"
                         ? "運賃をもらった！"
                         : $"大警部から逃げろ！　地獄の門まで あと{toHell}丈";
@@ -328,11 +330,9 @@ namespace ShoryoumaTaxi
                 foreach (int rare in riders)
                     if (rare >= 0 && rare < count.Length) count[rare]++;
 
-                int estimate = count[0] * 10 + count[1] * 20 + count[2] * 30;
-
                 string seat = riders.Count == 0
                     ? "まだ誰も乗っていない"
-                    : $"白×{count[0]}　黄×{count[1]}　紫×{count[2]}　運賃見込み {estimate}文";
+                    : $"乗客 {riders.Count}人" + (fare < st.goal ? "　届かないと門前払い" : "　目標に届いた！");
 
                 SetText(riderText, seat);
             }

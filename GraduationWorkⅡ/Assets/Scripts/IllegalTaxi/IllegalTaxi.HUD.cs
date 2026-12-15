@@ -171,11 +171,10 @@ namespace ShoryoumaTaxi
                 Fill(new Rect(32 + (mw - 28) * st.goal / fmax - 1, yy + 30, 3, 19), Color.white);
                 yy += 52;
             }
-            Label(new Rect(32, yy, mw, 20), "水分（塩を撒くと減る）", sSmall, cDim);
-            Fill(new Rect(32, yy + 22, mw - 28, 11), new Color(1, 1, 1, 0.12f));
-            Fill(new Rect(32, yy + 22, (mw - 28) * water / 100f, 11), water < 25 && Mathf.FloorToInt(t * 4) % 2 == 0 ? cHell : cWater);
+            // β版：水分はなし。決戦は所持金（0で御用）
+            if (st.boss) Label(new Rect(32, yy - 6, mw - 30, 40), $"所持金 <b>{fare}</b><size=15>文</size>", sBig, fare < 30 && Mathf.FloorToInt(t * 4) % 2 == 0 ? cHell : cGold);
             // 制限時間（夜明けまで）
-            if (st.time > 0 && !st.boss)
+            if (USE_TIME && st.time > 0 && !st.boss)
             {
                 var tr0 = new Rect(18, (st.boss ? 62 : 112) + 24, 150, 40);
                 Box(tr0, new Color(1, 1, 1, 0.15f));
@@ -189,7 +188,7 @@ namespace ShoryoumaTaxi
             string ph = st.boss ? "決戦　ナスの牛" : outP ? "行き　きゅうりの馬" : phase == "alarm" ? "現世の門" : "帰り　ナスの牛";
             int toEnd = Mathf.Max(0, Mathf.RoundToInt((END - y) / 10)), toHell = Mathf.Max(0, Mathf.RoundToInt((y - START) / 10));
             string obj = st.boss ? $"大警部を塩で祓え！　地獄の門まで あと{toHell}丈"
-                : outP ? (riders.Count > 0 ? $"現世の門へ　あと{toEnd}丈" : "罪人の魂を乗せて、現世の門へ")
+                : outP ? (fare < st.goal ? $"魂を乗せて稼げ！　目標まで あと{st.goal - fare}文" : $"目標達成！　現世の門へ　あと{toEnd}丈")
                 : phase == "alarm" ? "運賃をもらった！" : $"大警部から逃げろ！　地獄の門まで あと{toHell}丈";
             float ow = Mathf.Min(560, W - 2 * mw - 80);
             var orc = new Rect((W - ow) / 2, 16, ow, outP ? 92 : 64);
@@ -199,9 +198,8 @@ namespace ShoryoumaTaxi
             if (outP)
             {
                 int[] cnt = new int[3]; foreach (int r in riders) cnt[r]++;
-                int est = cnt[0] * 10 + cnt[1] * 20 + cnt[2] * 30;
-                string seat = riders.Count == 0 ? "まだ誰も乗っていない" : $"白×{cnt[0]}　黄×{cnt[1]}　紫×{cnt[2]}　<color=#ffd060>運賃 {est}文の見込み</color>"
-                    + (fare + est < st.goal ? $"　<color=#ff9a8a>目標まで あと{st.goal - fare - est}文</color>" : "　<color=#9be38a>目標に届く！</color>");
+                string seat = riders.Count == 0 ? "まだ誰も乗っていない" : $"乗客 {riders.Count}人"
+                    + (fare < st.goal ? $"　<color=#ff9a8a>届かないと門前払い</color>" : "　<color=#9be38a>目標に届いた！</color>");
                 Label(new Rect(orc.x, 74, ow, 24), seat, new GUIStyle(sBody) { fontSize = 16, alignment = TextAnchor.UpperCenter }, cPaper);
             }
             // ステージ4：大警部の体力

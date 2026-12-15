@@ -9,8 +9,9 @@ namespace ShoryoumaTaxi
     /// 新しいシーンを作り、空のオブジェクトにこれを1つだけ付ければ遊べる（TaxiGame と同じシーンに置かないこと）。
     ///
     /// ルール：
-    ///   行き（きゅうりの馬）…罪人の魂を乗せて、奥の現世の門へ。警察にぶつかると魂を1人捕まえられる。
-    ///   現世の門…運賃をもらい、水分も回復。そのあと通報され、ナスの牛に化ける。
+    ///   行き（きゅうりの馬）…罪人の魂を乗せて、奥の現世の門へ。乗せた瞬間に運賃が入る。警察にぶつかると魂を1人（その運賃ごと）捕まえられる。
+    ///   現世の門…売上が目標に届いていなければゲームオーバー。届いていれば通報され、ナスの牛に化ける。
+    ///   β版の指摘で変えたこと（12/8）：水分をなくした（お金が体力。弾に当たると運賃を落とす）。塩は撃ち放題。アイテムの水はなし。
     ///   帰り（ナスの牛）…大警部から手前の地獄の門まで逃げきる。牛は警察を吹っ飛ばせるが、運賃を落として少し止まる。
     ///   地獄の門で売上が目標以上ならクリア（黒字）。足りなければ赤字。
     ///   ステージ4…大警部との決戦。地獄の門に着くまでに塩で大警部を祓う。
@@ -53,11 +54,14 @@ namespace ShoryoumaTaxi
 
         // ---- 決まりごと（Web版 v42 と同じ） ----
         const float L = 700f, START = 30f, END = L - 40f;
+        const float CAM_FIX_UP = 1.2f;   // β版：カメラを道の中心より少し上に固定する高さ
+        const int BOSS_PURSE = 100;      // β版：決戦のはじめの所持金（お金＝体力）
+        static readonly bool USE_TIME = false;   // β版：制限時間はなし（true で元に戻る）
         const float V_OUT = 16f, V_HOME = 12f, CAMF = 0.5f, CAM_BACK = 7f, CAM_UP = 1.6f, FOV_UP = 66f, DOWN_GAP = 15f;
         const int DROP_FARE = 10, AIR_N = 170, PART_N = 500, RIDER_SHOW = 12;
         static readonly int[] FARE_BY_RARE = { 10, 20, 30 };
         static readonly string[] RARE_NAME = { "罪人", "大悪党", "大罪人" };
-        static readonly Color[] RARE_COL = { new Color(0.9f, 0.96f, 1f), new Color(1f, 0.82f, 0.38f), new Color(0.78f, 0.61f, 1f) };
+        static readonly Color[] RARE_COL = { new Color(0.9f, 0.96f, 1f), new Color(1f, 0.82f, 0.38f), new Color(0.54f, 0.49f, 1f) };   // β版：魂のモデルの見た目の色（白・黄色い体・青紫の体）
 
         enum Mode { Title, Play, Pause, Result, Name }
         Mode mode = Mode.Title;
@@ -89,7 +93,7 @@ namespace ShoryoumaTaxi
         class Tip { public string html, step; public float dur = 4, min = 2.6f, wait = 0.7f, t, expire; public bool warn, slow = true; public System.Func<bool> until; }
 
         float hitstop, shakeAmp = 0.5f, shakeDur = 0.3f, hurtFlash, timeLeft, hpTrail, trailWait; char shakeKind = 'm'; int nearN; readonly Dictionary<int, int> failN = new Dictionary<int, int>();
-        float t, y, yPrev, vel, bk, px, pz = 0.4f, water, cool, inv, hurtT, shake, stepT, stun, stunK = 0.35f, wind, sirenT, phaseT, alarmT, slowT, ts = 1, moved;
+        float t, y, yPrev, vel, bk, px, pz = 0.4f, water /* β版で使わなくなった */, cool, inv, hurtT, shake, stepT, stun, stunK = 0.35f, wind, sirenT, phaseT, alarmT, slowT, ts = 1, moved;
         int dir = 1, fare, lost, delivered, kills, rams; bool charm, over; string phase = "out", endReason = "";
         float bossY, bossX, bossZ, bossV, bossAtkT = 3, roarT = 4, lungeT = 7, lunging, bossFlash, waveT; int waveN;
         int bossHp, bossHpMax = 1;
@@ -152,12 +156,14 @@ namespace ShoryoumaTaxi
 
             world = new World(L);
             se = new TaxiSe(gameObject); bgm = new TaxiBgm(gameObject); worldSfx = new Sfx(gameObject);   // 雷・花火の音（World が使う）
+            ApplySounds();   // β版：効果音・BGMの差し替え（IllegalTaxi.Sound.cs）
             steed = ModelFactory.BuildSteed(cucumberPrefab, nasuPrefab, null);
             steed.rider.SetActive(false); steed.spider.SetActive(false);
             aura = ModelFactory.GlowQ(fx, 0x9dffb0, 6.5f, 0.55f, Vector3.zero);
             for (int i = 0; i < RIDER_SHOW; i++)
             {
                 var m = ModelFactory.Soul(null);
+                HideSoulGlow(m);   // β版：乗せた魂は後光を消す
                 m.transform.SetParent(steed.root.transform, false);
                 m.transform.localPosition = new Vector3(i % 2 == 1 ? -0.2f : 0.2f, 1.0f, 0.35f - (i / 2) * 0.36f);
                 m.transform.localScale = Vector3.one * 0.42f; m.SetActive(false); riderGo[i] = m;
@@ -218,9 +224,15 @@ namespace ShoryoumaTaxi
             lastW = Screen.width; lastH = Screen.height;
             float aspect = (float)Screen.width / Mathf.Max(1, Screen.height);
             float hh = Mathf.Tan(FOV_UP * Mathf.Deg2Rad / 2f) * CAM_BACK, hw = hh * aspect;
-            RX = Mathf.Clamp((0.85f * hw - 0.6f) / (1 - CAMF), 2.6f, 7f);
-            RZ = Mathf.Clamp((0.85f * hh - CAM_UP - 0.6f) / (1 - CAMF), 2.2f, 5.5f);
+            // β版：カメラは道の真ん中に固定（自機を追わない）。動ける範囲＝画面の中
+            RX = Mathf.Clamp(0.86f * hw - 0.9f, 2.6f, 7f);
+            RZ = Mathf.Clamp(0.86f * hh - CAM_FIX_UP - 0.8f, 1.8f, 3.2f);
+            // β版：画面の中いっぱいを四角で動けるように（上だけアーチ状になっていたのを直した）。帰りはカメラが遠いので広い
+            float hhB = Mathf.Tan(FOV_UP * Mathf.Deg2Rad / 2f) * DOWN_GAP, hwB = hhB * aspect;
+            fOutX = RX; fOutLo = Mathf.Clamp(0.86f * hh - CAM_FIX_UP - 0.7f, 1.6f, 2.4f); fOutHi = Mathf.Min(3.6f, CAM_FIX_UP + 0.86f * hh - 1.1f);
+            fBackX = Mathf.Clamp(0.82f * hwB - 1.4f, 3f, 6.5f); fBackLo = Mathf.Clamp(0.82f * hhB - 3f - 1.2f, 2f, 3.2f); fBackHi = Mathf.Min(4.6f, 3f + 0.82f * hhB - 1.4f);
         }
+        float fOutX = 5, fOutLo = 1.9f, fOutHi = 3.4f, fBackX = 6, fBackLo = 3, fBackHi = 4.4f;   // β版：動ける範囲（四角）。行き・帰りで別
 
         // ============================================================
         //  ステージの配置
@@ -316,6 +328,7 @@ namespace ShoryoumaTaxi
             pm.root.transform.SetParent(fx, false);
             // 塩が当たった瞬間に白く光らせる板（ふだんは隠す）
             var glow = ModelFactory.GlowQ(pm.root.transform, 0xffffff, 3.4f, 0.9f, new Vector3(0, 0, 0.9f)); glow.SetActive(false);
+            ModelFactory.GlowQ(pm.root.transform, 0x3a7bff, 4.4f, 0.55f, new Vector3(0, 0, -0.9f));   // β版：敵は青い光をまとう（魂・アイテムと見分ける）
             return new Cop { glow = glow, go = pm.root, siren = pm.siren, type = type, y = yy, x = x, z = z, hp = type == "junsa" ? 2 : 3, r = type == "junsa" ? 1f : 1.1f,
                 cd = R(1.2f, 2.8f), ph = R(0, 6), prevRel = yy - y };
         }
@@ -331,20 +344,39 @@ namespace ShoryoumaTaxi
             float RZp() => ((float)rng.NextDouble() * 2 - 1) * 2.4f;
             bool bs = st.boss;
             t = 0; y = yPrev = bs ? END - 4 : START + 6; vel = 0; dir = bs ? -1 : 1; phase = bs ? "back" : "out"; phaseT = 0; bk = bs ? 1 : 0; px = 0; pz = 0.4f;
-            water = 100; fare = lost = delivered = kills = rams = 0; cool = inv = hurtT = shake = stun = wind = sirenT = alarmT = slowT = moved = 0; ts = 1; charm = false; over = false; endReason = "";
+            water = 100; fare = lost = delivered = kills = rams = 0; if (bs) fare = BOSS_PURSE; cool = inv = hurtT = shake = stun = wind = sirenT = alarmT = slowT = moved = 0; ts = 1; charm = false; over = false; endReason = "";
             timeLeft = st.time * T.timeMul; hitstop = hurtFlash = 0; nearN = 0; hpTrail = st.bossHp; trailWait = 0;
             bossHp = st.bossHp; bossHpMax = Mathf.Max(1, st.bossHp); bossAtkT = 3; roarT = 4; lungeT = 7; lunging = 0; bossFlash = 0; waveT = st.firstWave; waveN = 0;
             tut = st.tutorial ? 0 : -1; tutShown = tutEntered = false;
             foreach (var (yy, rare) in st.souls)
             {
-                var g = ModelFactory.Soul(null, rare); g.transform.SetParent(fx, false);
+                var g = ModelFactory.Soul(null, rare); g.transform.SetParent(fx, false); SoulHalo(g, rare);
                 souls.Add(new SoulW { go = g, y = yy, x = RXp(), z = RZp(), rare = rare, ph = (float)rng.NextDouble() * 6 });
             }
             foreach (var c in st.cops) cops.Add(MakeCop(c.y, c.type, c.fixedPos ? c.x : RXp(), c.fixedPos ? c.z : RZp()));
             // リスクとリターンを近くに：紫の魂（30文）のすぐ先には巡査が見張っている（研修以外）
-            if (!st.tutorial) foreach (var s in souls) if (s.rare == 2) cops.Add(MakeCop(s.y + 7, "junsa", Mathf.Clamp(s.x + (s.x > 0 ? -1.6f : 1.6f), -3, 3), s.z));
+            // β版：魂のまわりを警察が守る（倒してから取る）。珍しい魂ほど守りが固い（研修以外）
+            //   白（半分だけ）：真正面に巡査1人　黄：真正面＋横に1人　紫：真正面にパト提灯＋まわりに2人
+            if (!st.tutorial)
+            {
+                var rg = new System.Random(no * 131 + 5);
+                foreach (var s in souls)
+                {
+                    if (s.rare == 0 && rg.NextDouble() < 0.5) continue;
+                    for (int ci = cops.Count - 1; ci >= 0; ci--) if (Mathf.Abs(cops[ci].y - s.y) < 9) { Destroy(cops[ci].go); cops.RemoveAt(ci); }   // 混みすぎないように、近くの警察はどける
+                    float sd = s.x > 0 ? -1 : 1;
+                    cops.Add(MakeCop(s.y - 6, s.rare == 2 ? "patochin" : "junsa", Mathf.Clamp(s.x + sd * 0.9f, -3.2f, 3.2f), Mathf.Clamp(s.z - 1.1f, -2.2f, 2.2f)));   // 正面をふさぐ（魂が隠れないよう、少し下・内側にずらす）
+                    float a0 = (float)rg.NextDouble() * Mathf.PI * 2;
+                    for (int k = 0; k < s.rare; k++)
+                    {
+                        float ang = a0 + k * Mathf.PI * 2 / s.rare;
+                        cops.Add(MakeCop(s.y - 2.5f, "junsa", Mathf.Clamp(s.x + Mathf.Cos(ang) * 2.6f, -3.4f, 3.4f), Mathf.Clamp(s.z + Mathf.Sin(ang) * 2.1f, -2.4f, 2.4f)));
+                    }
+                }
+            }
             foreach (var (yy, kind) in st.items)
             {
+                if (kind == "water") continue;   // β版：水分をなくしたので、お供えの水は置かない
                 var im = MakeItem(kind); im.root.transform.SetParent(fx, false);
                 var tag = ModelFactory.MakeLabel(jpFont, 4.2f, 1.45f, ItemName(kind), ItemCol(kind), Color.white, ItemCol(kind), 0.5f, 0.42f);
                 tag.main.text = ItemEffect(kind);
@@ -383,8 +415,8 @@ namespace ShoryoumaTaxi
             NewGame(no); mode = Mode.Play; cool = 0.4f; if (withCharm) charm = true;
             TaxiSession.StartWithCharm = false;
             bgm.Play(st.boss ? "boss" : "sneak");
-            if (st.boss) { Banner("大警部を祓え", "手で顔を守っているあいだは効かない。攻撃してくる瞬間がスキ", ModelFactory.Hex(0xff8a7a), 3.6f); sirenT = 2; se.Play(se.siren, 0.7f); Later(1.2f, () => se.Play(se.roar)); }
-            else Banner($"目標 {st.goal}文", $"{TaxiSession.CoName}タクシー地獄営業所　ステージ{st.no}　{st.name}" + (st.time > 0 ? $"　制限時間 {FmtTime(timeLeft)}" : ""), ModelFactory.Hex(0xffd060), 3.2f);
+            if (st.boss) { Banner("大警部を祓え", $"攻撃してくる瞬間がスキ。所持金 {BOSS_PURSE}文が0になると御用", ModelFactory.Hex(0xff8a7a), 3.6f); sirenT = 2; se.Play(se.siren, 0.7f); Later(1.2f, () => se.Play(se.roar)); }
+            else Banner($"目標 {st.goal}文", $"{TaxiSession.CoName}タクシー地獄営業所　ステージ{st.no}　{st.name}" , ModelFactory.Hex(0xffd060), 3.2f);
         }
         void ToTitle()
         {
@@ -460,8 +492,8 @@ namespace ShoryoumaTaxi
             RefreshCanvasHUD();
         }
 
-        void Pause() { mode = Mode.Pause; bgm.Pause(true); }
-        void Resume() { mode = Mode.Play; cool = Mathf.Max(cool, 0.35f); bgm.Pause(false); }
+        void Pause() { mode = Mode.Pause; bgm.Pause(true); PlayUi(uiPause); }
+        void Resume() { mode = Mode.Play; cool = Mathf.Max(cool, 0.35f); bgm.Pause(false); PlayUi(uiResume); }
 
         string resultTitle, resultText; bool resultOk;
         void Finish(string reason)
@@ -476,6 +508,8 @@ namespace ShoryoumaTaxi
                 case "caught": resultTitle = "御用だ！"; resultText = "大警部に追いつかれ、精霊馬タクシーは差し押さえられた。"; break;
                 case "dry": resultTitle = "干からびた"; resultText = "塩を撒きすぎて、精霊馬が干からびてしまった。"; break;
                 case "gate": resultTitle = "門が開かない！"; resultText = "大警部を祓えないまま、地獄の門に着いてしまった。"; break;
+                case "short": resultTitle = "売上が足りない……"; resultText = $"現世の門で門前払い。売上 {fare}文で、目標の {st.goal}文に届かなかった。魂をもっと乗せよう。"; break;
+                case "broke": resultTitle = "文無し……"; resultText = "所持金がなくなり、大警部に差し押さえられた。"; break;
                 case "dawn": resultTitle = "夜が明けた"; resultText = "お盆の夜が明けて、地獄の門が閉まってしまった。魂を乗せすぎると遅くなるぞ。"; break;
                 default: resultTitle = "大警部を祓った！"; resultText = "お盆の夜の取り締まりは終わった。精霊馬タクシーは、今日も無許可で営業中。"; break;
             }
@@ -483,8 +517,8 @@ namespace ShoryoumaTaxi
             resultStars = 0; resultNewBest = false;
             if (resultOk)
             {
-                resultStars = st.boss ? (water > 60 ? 3 : water > 30 ? 2 : 1) : (fare >= st.goal * 1.6f ? 3 : fare >= st.goal * 1.3f ? 2 : 1);
-                int score = st.boss ? Mathf.RoundToInt(water) : fare;
+                resultStars = st.boss ? (fare > BOSS_PURSE * 0.6f ? 3 : fare > BOSS_PURSE * 0.3f ? 2 : 1) : (fare >= st.goal * 1.6f ? 3 : fare >= st.goal * 1.3f ? 2 : 1);
+                int score = fare;
                 resultNewBest = score > TaxiSession.Best(st.no);
                 TaxiSession.SaveRecord(st.no, resultStars, score);
                 failN[st.no] = 0;
@@ -548,7 +582,7 @@ namespace ShoryoumaTaxi
             if (over) { UpdateAir(dt); return; }
 
             // 研修の手順
-            if (tut >= 0 && tut < 5 && phase == "out") TutorialStep();
+            if (tut >= 0 && tut < 4 && phase == "out") TutorialStep();
 
             // 進む速さ
             if (phase == "alarm")
@@ -574,7 +608,9 @@ namespace ShoryoumaTaxi
             var rgt = new Vector2(cr.x, cr.z).normalized; var upv = new Vector2(cu.x, cu.z).normalized;
             px += (rgt.x * mv.x + upv.x * mv.y) * sp * dt; pz += (rgt.y * mv.x + upv.y * mv.y) * sp * dt;
             if (mv != Vector2.zero) moved += dt;
-            float dd = Mathf.Sqrt((px / RX) * (px / RX) + (pz / RZ) * (pz / RZ)); if (dd > 1) { px /= dd; pz /= dd; }
+            // β版：四角で止める（端に沿ってなめらかに横へ動ける）。行き→帰りで広さを少しずつ変える
+            float fk = Mathf.Clamp01(bk), lx = Mathf.Lerp(fOutX, fBackX, fk);
+            px = Mathf.Clamp(px, -lx, lx); pz = Mathf.Clamp(pz, -Mathf.Lerp(fOutLo, fBackLo, fk), Mathf.Lerp(fOutHi, fBackHi, fk));
 
             // 塩：道の向きにまっすぐ飛ぶ
             if (GameInput.Fire() && cool <= 0 && phase != "alarm") FireSalt(true);
@@ -656,7 +692,7 @@ namespace ShoryoumaTaxi
                 if (inv <= 0 && Mathf.Abs(b.p.y - y) < 0.9f && Hyp(b.p.x - pw.x, b.p.z - pw.z) < r)
                 {
                     b.dead = true;
-                    if (!UseCharm()) { if (b.cuff) { Hurt(8); stun = 0.5f; se.Play(se.cuffs); } else Hurt(6); }
+                    if (!UseCharm()) { if (b.cuff) { Hurt(8); stun = 0.5f; se.Play(se.cuffs); } else Hurt(5); }
                 }
                 if (b.life > 4 || b.p.y < cam.transform.position.y - 2) b.dead = true;
                 if (b.dead) Destroy(b.go);
@@ -677,7 +713,7 @@ namespace ShoryoumaTaxi
             }
 
             // 制限時間：お盆の夜が明けるまで（決戦はなし）
-            if (st.time > 0 && !st.boss && phase != "alarm")
+            if (USE_TIME && st.time > 0 && !st.boss && phase != "alarm")
             {
                 timeLeft -= dt;
                 if (timeLeft <= 20) Teach("time", "<b>夜明けが近い</b>！ 時間切れになると地獄の門が閉まる", "", 3f, 0);
@@ -686,19 +722,21 @@ namespace ShoryoumaTaxi
             if (phase == "out" && y >= END) Arrive();
             if (phase == "back") { if (st.boss) BossFightUpdate(dt); else BossChase(dt); }
             if (over) return;
-            if (water <= 0) { over = true; endReason = "dry"; Banner("干からびた……", "", ModelFactory.Hex(0xff8a7a), 2); Later(0.9f, () => Finish("dry")); return; }
             UpdateAir(dt);
         }
 
         void FireSalt(bool real)
         {
             AimLine(out var w0, out var ddx, out var ddz);
-            var g = ModelFactory.Prim(PrimitiveType.Cube, fx, Vector3.zero, Vector3.one * 0.28f, ModelFactory.SaltMat);
-            ModelFactory.GlowQ(g.transform, 0xbfe8ff, 3f, 0.8f, Vector3.zero);
-            salts.Add(new SaltW { go = g, y0 = y + 0.8f, y = y + 0.8f, w0 = w0 + new Vector3(ddx * 0.8f, 0, ddz * 0.8f), dx = ddx, dz = ddz, vy = 48 + Mathf.Max(0, vel) });
+            var s0 = w0 + new Vector3(ddx * 0.8f, 0, ddz * 0.8f); float y0 = y + 0.8f;
+            // β版：照準の真ん中に重なって見える敵へ向けて飛ばす（どの距離の敵でも、照準に合わせれば当たる）
+            if (real && AimTarget(out var q) && q.y - y0 > 1f) { ddx = (q.x - s0.x) / (q.y - y0); ddz = (q.z - s0.z) / (q.y - y0); }
+            var g = ModelFactory.Prim(PrimitiveType.Cube, fx, Vector3.zero, Vector3.one * 0.3f, SaltBlueMat());
+            ModelFactory.GlowQ(g.transform, 0x4ab0ff, 3f, 0.85f, Vector3.zero);
+            salts.Add(new SaltW { go = g, y0 = y0, y = y0, w0 = s0, dx = ddx, dz = ddz, vy = 48 + Mathf.Max(0, vel) });
             cool = 0.14f;
-            if (!real) return;   // タイトルの見本は水分も音も使わない
-            water = Mathf.Max(0, water - (st.boss ? T.saltWater * 0.5f : T.saltWater)); se.Play(se.salt, 0.7f);
+            if (!real) return;   // タイトルの見本は音を出さない
+            se.Play(se.salt, 0.7f);   // β版：塩は撃ち放題（水分は使わない）
         }
         static Vector2 MoveWASD()
         {
@@ -716,7 +754,15 @@ namespace ShoryoumaTaxi
         // ============================================================
         //  できごと
         // ============================================================
-        void Hurt(int w) { water = Mathf.Max(0, water - w); hurtT = 0.5f; Juice(0.07f, 'm'); inv = 1.1f; se.Play(se.hurt); PopAt(px, y, pz, $"水分 −{w}", ModelFactory.Hex(0x7ad0ff), 24); }
+        // β版：お金が体力。当たると運賃を落とす（決戦で所持金が0になると御用）
+        void Hurt(int w)
+        {
+            hurtT = 0.5f; Juice(0.07f, 'm'); inv = 1.1f; se.Play(se.hurt);
+            int d = Mathf.Min(fare, w); fare -= d; lost += d;
+            if (d > 0) { se.Play(se.coins, 0.7f); Burst(px, y, pz, 0xffd060, 16, 7); }
+            PopAt(px, y, pz, d > 0 ? $"運賃 −{d}文" : "いたっ！", ModelFactory.Hex(0xffb070), 26);
+            if (st.boss && fare <= 0 && !over) { over = true; endReason = "broke"; Banner("文無し……", "", ModelFactory.Hex(0xff8a7a), 2); Later(0.9f, () => Finish("broke")); }
+        }
         bool UseCharm()
         {
             if (!charm) return false;
@@ -725,22 +771,26 @@ namespace ShoryoumaTaxi
         }
         void Board(SoulW s)
         {
-            s.gone = true; s.go.SetActive(false); riders.Add(s.rare); se.Play(se.board);
-            Burst(s.x, s.y, s.z, RARE_COL[s.rare], 18, 5);
-            PopAt(s.x, s.y, s.z, $"{RARE_NAME[s.rare]} +{FARE_BY_RARE[s.rare]}文", RARE_COL[s.rare], 24);
+            s.gone = true; s.go.SetActive(false); riders.Add(s.rare); se.Play(se.board); se.Play(se.coins, 0.5f);
+            int f = FARE_BY_RARE[s.rare]; fare += f;   // β版：乗せた瞬間に運賃が入る
+            Burst(s.x, s.y, s.z, RARE_COL[s.rare], 18, 5); Burst(px, y + 0.8f, pz, 0xffd060, 24, 6);
+            Banner("乗車！", $"{RARE_NAME[s.rare]}　+{f}文", ModelFactory.Hex(0xffd060), 0.9f);
         }
         void Caught(Cop c)
         {
             if (UseCharm()) { KillCop(c, false); return; }
-            Hurt(8); Juice(0.12f, 'l'); HitMarkAt(px, y + 0.6f, pz, 1.6f, 0xff8a7a); se.Play(se.whistle); Later(0.15f, () => se.Play(se.cuffs));
+            Juice(0.12f, 'l'); HitMarkAt(px, y + 0.6f, pz, 1.6f, 0xff8a7a); se.Play(se.whistle); Later(0.15f, () => se.Play(se.cuffs));
+            if (riders.Count == 0) Hurt(5);
             if (riders.Count > 0)
             {
                 int r = riders[riders.Count - 1];
                 riders.RemoveAt(riders.Count - 1);
+                int d = Mathf.Min(fare, FARE_BY_RARE[r]); fare -= d; lost += d;
+                hurtT = 0.5f; inv = 1.1f; se.Play(se.hurt);
                 var g = ModelFactory.Soul(null, r); g.transform.localScale = Vector3.one * 0.8f;
                 AddFly(g, px, y + 0.5f, pz, R(-4, 4), 6, R(2, 4), 1.4f, 0);
                 c.dead = true; AddFly(c.go, c.x, c.y, c.z, R(-4, 4), 6, R(2, 4), 1.4f, 0);
-                PopAt(px, y + 1, pz, $"{RARE_NAME[r]}を捕まえられた！", ModelFactory.Hex(0xff8a7a), 24);
+                PopAt(px, y + 1, pz, $"{RARE_NAME[r]}を捕まえられた！ −{d}文", ModelFactory.Hex(0xff8a7a), 24);
             }
             else KillCop(c, false);
         }
@@ -790,19 +840,24 @@ namespace ShoryoumaTaxi
         void Arrive()
         {
             phase = "alarm"; alarmT = 0;
-            int sum = 0;
             for (int i = 0; i < riders.Count; i++)
             {
-                sum += FARE_BY_RARE[riders[i]];
                 var g = ModelFactory.Soul(null, riders[i]); g.transform.localScale = Vector3.one * 0.7f;
                 AddFly(g, px + R(-1, 1), y + 1, pz, R(-2, 2), 9 + i * 0.6f, R(-1, 1), 1.6f, 0);
             }
-            delivered = riders.Count; fare += sum; riders.Clear();
-            bool healed = water < 99.5f; water = 100;
-            se.Play(se.orin); se.Play(se.coins); se.Play(se.water);
-            Banner($"運賃 ＋{sum}文", $"罪人の魂を {delivered}人、現世へ送り届けた{(healed ? "　水分も回復" : "")}", ModelFactory.Hex(0xffd060), 1.6f);
+            delivered = riders.Count; riders.Clear();
             foreach (var s in souls) if (!s.gone) { s.gone = true; s.go.SetActive(false); }
             tipCur = null; tipQ.Clear();
+            // β版：行きで目標の売上に届いていなければ、ここでゲームオーバー
+            if (fare < st.goal)
+            {
+                over = true; endReason = "short"; se.Play(se.bell); Juice(0.15f, 'm');
+                Banner("売上が足りない！", $"目標 {st.goal}文 に {st.goal - fare}文 足りず、門前払い", ModelFactory.Hex(0xff8a7a), 2f);
+                Later(1.4f, () => Finish("short"));
+                return;
+            }
+            se.Play(se.orin); se.Play(se.coins);
+            Banner($"売上 {fare}文", $"罪人の魂を {delivered}人、現世へ送り届けた", ModelFactory.Hex(0xffd060), 1.6f);
             Later(1.1f, () =>
             {
                 if (phase != "alarm") return;
@@ -912,20 +967,19 @@ namespace ShoryoumaTaxi
         void TutorialStep()
         {
             if (tutUntil == null) tutUntil = new System.Func<bool>[] {
-                () => riders.Count >= 1, () => riders.Count >= 3 || y > 300, () => !ItemSeen(), () => kills >= 1 || !CopSeen(), () => phase != "out" };
+                () => riders.Count >= 1, () => riders.Count >= 3 || y > 300, () => !ItemSeen(), () => kills >= 1 || !CopSeen() };
             var until = tutUntil;
             string[] steps = {
-                "<b>W A S D</b> で動く。光る玉が<b>罪人の魂</b>だ。<b>触れて乗せろ</b>",
-                "魂は何人でも乗る。運賃は白10・黄20・紫30文。<b>乗せるほど遅くなる</b>。左上の<b>残り時間</b>に気をつけろ",
-                "アイテムだ。<b>水</b>＝水分回復　<b>追い風</b>＝加速　<b>お守り</b>＝1回守る",
-                "巡査だ！ <b>左クリック</b>か <b>Z</b> で塩。<b>白い輪</b>が塩の飛ぶ先だ。ぶつかると<b>魂を1人</b>、弾に当たると<b>水分</b>を取られる",
-                "奥の<b>現世の門</b>まで運べば運賃がもらえる。着けば水分も回復する" };
+                "<b>W A S D</b> で動く。光る<b>魂</b>に触れて<b>乗せろ</b>",
+                "後光が強い魂ほど<b>高い</b>。<b>目標の売上</b>に届かないと、現世の門でゲームオーバー",
+                "<b>金の輪</b>はアイテム。<b>追い風</b>＝速くなる　<b>お守り</b>＝1回守る",
+                "<b>青い</b>のは警察！ <b>左クリック</b>で塩（撃ち放題）。当たると<b>お金</b>を落とす" };
             if (!tutShown)
             {
                 if (tut == 2 && y > 400) { tut++; return; }
                 if (tut == 3 && !tutEntered) { tutEntered = true; if (!CopSeen()) { var c = MakeCop(y + 34, "junsa", px, pz); c.after = "static"; EnterFrom(c, 1); cops.Add(c); } }
                 bool when = tut == 2 ? ItemSeen() : tut == 3 ? CopSeen() : true;
-                if (when) { tutShown = true; tipQ.Add(new Tip { html = steps[tut], step = $"研修 {tut + 1}/5", until = until[tut], min = 2.8f, expire = 1e9f }); }
+                if (when) { tutShown = true; tipQ.Add(new Tip { html = steps[tut], step = $"研修 {tut + 1}/4", until = until[tut], min = 2.8f, expire = 1e9f }); }
             }
             else if (until[tut]() && (tipCur == null || tipCur.until != until[tut]))
             {

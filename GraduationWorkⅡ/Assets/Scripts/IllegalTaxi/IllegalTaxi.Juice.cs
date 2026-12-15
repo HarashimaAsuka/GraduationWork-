@@ -133,7 +133,7 @@ namespace ShoryoumaTaxi
                 AimLine(out var w0, out var ddx, out var ddz);
                 var p = w0 + new Vector3(ddx * AIM_DIST, AIM_DIST, ddz * AIM_DIST);
                 float dist = Vector3.Distance(cam.transform.position, p);
-                float size = dist * Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad) * 2 * 0.08f;   // 画面の高さの 8%
+                float size = dist * Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad) * 2 * 0.055f;   // β版：画面の高さの 5.5%（少し小さく）
                 aimMark.transform.SetPositionAndRotation(p, Quaternion.LookRotation(cam.transform.forward, cam.transform.up));
                 aimMark.transform.localScale = Vector3.one * size;
                 aimMat.color = locked ? ModelFactory.Hex(0xff4060) : new Color(1, 1, 1, 0.92f);
@@ -163,6 +163,92 @@ namespace ShoryoumaTaxi
             if (hpTrail < bossHp) hpTrail = bossHp;
         }
 
+        // ============================================================
+        //  β版（12/8）の指摘で足したもの
+        // ============================================================
+        // 照準の下に重なって見える敵を探す（カメラから照準を通る線に、いちばん近い手前の敵）
+        bool AimTarget(out Vector3 q)
+        {
+            q = Vector3.zero;
+            if (cam == null) return false;
+            AimLine(out var w0, out var ddx, out var ddz);
+            var aimP = w0 + new Vector3(ddx * AIM_DIST, AIM_DIST, ddz * AIM_DIST);
+            var camP = cam.transform.position; var u = (aimP - camP).normalized;
+            float best = 1e9f; bool found = false; Vector3 bestQ = Vector3.zero;
+            void Try(float ty, float tx, float tz, float r)
+            {
+                if (ty - y < 3 || ty - y > 90) return;
+                var tq = Road.WP(tx, ty, tz); var v = tq - camP; float along = Vector3.Dot(v, u);
+                if (along <= 0) return;
+                float off = (v - u * along).magnitude;
+                if (off < r + 0.5f + along * 0.015f && along < best) { best = along; bestQ = tq; found = true; }
+            }
+            foreach (var c in cops) if (!c.dead && c.mode != "enter") Try(c.y, c.x, c.z, c.r);
+            if (bossM != null && bossM.root.activeSelf && phase == "back") Try(bossY, bossX, bossZ, 3.6f);
+            if (B != null)
+            {
+                foreach (var h in B.hands) if (!h.dead) Try(h.y, h.x, h.z, 1.8f);
+                foreach (var gd in B.guards) if (!gd.dead) Try(gd.y, gd.x, gd.z, 1.4f);
+            }
+            q = bestQ; return found;
+        }
+        // 自機の塩：青
+        static Material saltBlue;
+        static Material SaltBlueMat() { if (saltBlue == null) saltBlue = Mats.Unlit(ModelFactory.Hex(0x58c0ff)); return saltBlue; }
+        // 敵の弾：元の2Dの弾（黒い縁・赤・白い芯）を3Dの玉にしたもの。赤黒い
+        static Material pelletMat, pelletRimMat, pelletCoreMat;
+        GameObject Pellet3D()
+        {
+            if (pelletMat == null) { pelletMat = ModelFactory.StdE(0xd01828, 0x700810, 1f, 0.6f); pelletRimMat = Mats.Unlit(ModelFactory.Hex(0x120406)); pelletCoreMat = Mats.Unlit(ModelFactory.Hex(0xffd0d0)); }
+            var g = new GameObject("弾");
+            ModelFactory.Prim(PrimitiveType.Sphere, g.transform, new Vector3(0, 0, -0.18f), Vector3.one * 1.2f, pelletRimMat);   // 黒い縁（後ろに少し大きく）
+            ModelFactory.Prim(PrimitiveType.Sphere, g.transform, Vector3.zero, Vector3.one * 1.0f, pelletMat);
+            ModelFactory.Prim(PrimitiveType.Sphere, g.transform, new Vector3(0, 0, 0.36f), Vector3.one * 0.44f, pelletCoreMat);
+            foreach (var c in g.GetComponentsInChildren<Collider>()) Destroy(c);
+            ModelFactory.GlowQ(g.transform, 0xff3040, 2.6f, 0.6f, new Vector3(0, 0, -0.4f));
+            return g;
+        }
+        // 魂の後光：珍しいほど大きく、強く光る（＝高い）
+        static Material rayMat;
+        static readonly float[] HALO_SIZE = { 3.0f, 4.6f, 6.4f };
+        static readonly float[] HALO_ALPHA = { 0.45f, 0.75f, 1f };
+        void SoulHalo(GameObject g, int rare)
+        {
+            int i = Mathf.Clamp(rare, 0, 2);
+            var halo = g.transform.Find("halo");
+            if (halo != null) { halo.localScale = Vector3.one * HALO_SIZE[i]; Tint(halo.gameObject, new Color(1f, 0.86f, 0.45f, HALO_ALPHA[i])); }
+            // 後光の板（光背のように、平たい板を円に並べる。長さはばらばら。珍しいほど多く長い）
+            if (rayMat == null) rayMat = Mats.Unlit(ModelFactory.Hex(0xffd060));
+            var rays = new GameObject("後光").transform; rays.SetParent(g.transform, false); rays.localPosition = new Vector3(0, 0, -0.25f);
+            int n = new[] { 12, 16, 24 }[i]; float bl = new[] { 0.55f, 0.85f, 1.25f }[i], w = new[] { 0.09f, 0.11f, 0.13f }[i], r0 = 0.72f;
+            for (int k = 0; k < n; k++)
+            {
+                float ang = k / (float)n * Mathf.PI * 2, len = bl * (k % 2 == 1 ? 0.55f : 1f) * (0.8f + 0.4f * Mathf.Abs(Mathf.Sin(k * 2.3f + i)));
+                var q = ModelFactory.Prim(PrimitiveType.Quad, rays, new Vector3(Mathf.Cos(ang) * (r0 + len / 2), Mathf.Sin(ang) * (r0 + len / 2), 0), new Vector3(w, len, 1), rayMat, new Vector3(0, 0, ang * Mathf.Rad2Deg - 90f));
+                foreach (var c in q.GetComponents<Collider>()) Destroy(c);
+                // 裏からも見えるように、裏向きの板も置く
+                var qb = ModelFactory.Prim(PrimitiveType.Quad, rays, q.transform.localPosition, new Vector3(w, len, 1), rayMat, new Vector3(0, 180f, -(ang * Mathf.Rad2Deg - 90f)));
+                foreach (var c in qb.GetComponents<Collider>()) Destroy(c);
+            }
+        }
+        // 乗せた魂（馬の背）は後光・金の光を消す
+        static void HideSoulGlow(GameObject g)
+        {
+            foreach (var nm in new[] { "halo", "gold", "後光" }) { var h = g.transform.Find(nm); if (h != null && h.gameObject.activeSelf) h.gameObject.SetActive(false); }
+        }
+        // アイテムを囲む金の輪（はじめて見たときに作る）
+        void ItemRing(GameObject root, float a)
+        {
+            var r = root.transform.Find("金の輪");
+            if (r == null)
+            {
+                var g = ModelFactory.MeshObj("金の輪", MeshKit.Torus(1.7f, 0.09f, 40, 8), root.transform, ModelFactory.Gold, Vector3.zero, Vector3.one, new Vector3(90f, 0, 0));
+                g.name = "金の輪"; ModelFactory.GlowQ(g.transform, 0xffd060, 4.6f, 0.35f, Vector3.zero);
+                r = g.transform;
+            }
+            r.localEulerAngles = new Vector3(90f, t * 40f, 0);
+        }
+
         // ---- キー入力（R：やり直し、Enter：次へ） ----
         static bool KeyDown(string key)
         {
@@ -185,6 +271,17 @@ namespace ShoryoumaTaxi
             var root = new GameObject(prefab.name + "_root"); g.transform.SetParent(root.transform, false);
             return root;
         }
+        // モデルのいちばん長い辺を size にし、見た目の中心を原点に合わせる（モデルの原点がずれていても大丈夫）
+        GameObject FitSize(GameObject root, float size)
+        {
+            var child = root.transform.GetChild(0);
+            var rs = root.GetComponentsInChildren<Renderer>(); if (rs.Length == 0) return root;
+            var b = rs[0].bounds; foreach (var r in rs) b.Encapsulate(r.bounds);
+            float m = Mathf.Max(b.size.x, b.size.y, b.size.z); if (m < 1e-4f) return root;
+            float k = size * (models != null ? models.scale : 1) / m;
+            child.localScale *= k; child.localPosition = (child.localPosition - (b.center - root.transform.position)) * k;
+            return root;
+        }
         // 差し替えたモデルにも、動かす部品（顔・口・弱点・ランプ）を用意しておく。名前が同じ子があればそれを使う
         ModelFactory.PoliceModel WrapPolice(GameObject root)
         {
@@ -201,11 +298,12 @@ namespace ShoryoumaTaxi
         {
             var pf = models == null ? null : type == "junsa" ? models.junsa : models.patochin;
             if (pf == null) return type == "junsa" ? ModelFactory.Junsa() : ModelFactory.Patochin();
-            return WrapPolice(Spawn(pf));
+            // β版：大きさと中心を自動でそろえる（巡査 2.3・パト提灯 2.5。当たりの大きさに合わせた。TaxiModels の Scale で全体を調整）
+            return WrapPolice(FitSize(Spawn(pf), type == "junsa" ? 2.3f : 2.5f));
         }
         ModelFactory.PoliceModel MakeBossModel() => models != null && models.boss != null ? WrapPolice(Spawn(models.boss)) : ModelFactory.DaiKeibu();
         GameObject MakeGlove() => models != null && models.glove != null ? Spawn(models.glove) : ModelFactory.Glove();
-        GameObject MakePellet() => models != null && models.pellet != null ? Spawn(models.pellet) : ModelFactory.Pellet();
+        GameObject MakePellet() => models != null && models.pellet != null ? Spawn(models.pellet) : Pellet3D();
         GameObject MakeCuffs() => models != null && models.cuffs != null ? Spawn(models.cuffs) : ModelFactory.Cuffs();
         GameObject MakeCoin() => models != null && models.coin != null ? Spawn(models.coin) : ModelFactory.Coin();
         

@@ -23,17 +23,17 @@ ModelImporter:
       type: UnityEngine:Texture2D
       assembly: UnityEngine.CoreModule
       name: Sphere Base Color
-    second: {fileID: 2800000, guid: c987e3b945c3d8147900c6c0d5d3bb05, type: 3}
+    second: {fileID: 2800000, guid: 77f562a8a2b0d8945a2e93650fef4172, type: 3}
   - first:
       type: UnityEngine:Texture2D
       assembly: UnityEngine.CoreModule
       name: Sphere.001 Base Color
-    second: {fileID: 2800000, guid: 5cac9fb119d2a4443b7d5e70a9d26e81, type: 3}
+    second: {fileID: 2800000, guid: 431b43ca4cf4c0c4caa97bae976101d4, type: 3}
   - first:
       type: UnityEngine:Texture2D
       assembly: UnityEngine.CoreModule
       name: Sphere.002 Base Color
-    second: {fileID: 2800000, guid: e974686e4468bba4fa807d8c51a3d12b, type: 3}
+    second: {fileID: 2800000, guid: 5531b4b7bda89ba4c9c1f8e5ad8d5409, type: 3}
   materials:
     materialImportMode: 2
     materialName: 0

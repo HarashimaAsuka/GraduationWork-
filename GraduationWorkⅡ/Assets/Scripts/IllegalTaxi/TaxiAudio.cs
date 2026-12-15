@@ -16,6 +16,9 @@ namespace ShoryoumaTaxi
         float level;
         public bool Muted { get; private set; }
 
+        /// <summary>β版：差し替えたBGM（名前 → 曲）。IllegalTaxi の「Sounds」から入る。無ければ Resources/BGM の曲</summary>
+        public static readonly System.Collections.Generic.Dictionary<string, AudioClip> Override = new System.Collections.Generic.Dictionary<string, AudioClip>();
+
         public TaxiBgm(GameObject host)
         {
             src = host.AddComponent<AudioSource>();
@@ -27,7 +30,7 @@ namespace ShoryoumaTaxi
         {
             if (cur == name && src.isPlaying) return;
             cur = name; paused = false;
-            var c = Resources.Load<AudioClip>("BGM/" + name);
+            var c = Override.TryGetValue(name, out var oc) && oc != null ? oc : Resources.Load<AudioClip>("BGM/" + name);
             if (c == null) { Debug.LogWarning($"BGM: Resources/BGM/{name} が見つかりません"); src.Stop(); return; }
             src.clip = c; level = 0; src.volume = 0; src.Play();
         }
