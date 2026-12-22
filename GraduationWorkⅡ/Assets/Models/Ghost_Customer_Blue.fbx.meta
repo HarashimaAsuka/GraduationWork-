@@ -8,12 +8,12 @@ ModelImporter:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
       name: Ghost_Customer_Blue
-    second: {fileID: 2100000, guid: dc879850450ac4b45930f677f30011cf, type: 2}
+    second: {fileID: 2100000, guid: fbd5a3d91c237714ca1ca6627b32417c, type: 2}
   - first:
       type: UnityEngine:Texture2D
       assembly: UnityEngine.CoreModule
       name: Ghost_Custamer Blue
-    second: {fileID: 2800000, guid: 30a3af13bf1044f498428ba0b70ab629, type: 3}
+    second: {fileID: 2800000, guid: 953840a8fc270c247ac68533e4dc7171, type: 3}
   materials:
     materialImportMode: 2
     materialName: 0
