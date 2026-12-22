@@ -1577,13 +1577,37 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 478954219223406667, guid: bcded929b0ed32342aa35b6319f4cdb5, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: 8a5ab405bab08ae49b352c177b7682d9, type: 3}
     - target: {fileID: 686643675490146830, guid: bcded929b0ed32342aa35b6319f4cdb5, type: 3}
       propertyPath: m_AnchoredPosition.y
       value: 41
       objectReference: {fileID: 0}
+    - target: {fileID: 751491829345920855, guid: bcded929b0ed32342aa35b6319f4cdb5, type: 3}
+      propertyPath: m_text
+      value: "\u73FE\u4E16"
+      objectReference: {fileID: 0}
+    - target: {fileID: 751491829345920855, guid: bcded929b0ed32342aa35b6319f4cdb5, type: 3}
+      propertyPath: m_fontAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: f67b50600172b4d4b96f334bf110de43, type: 2}
+    - target: {fileID: 751491829345920855, guid: bcded929b0ed32342aa35b6319f4cdb5, type: 3}
+      propertyPath: m_sharedMaterial
+      value: 
+      objectReference: {fileID: 663661562831624518, guid: f67b50600172b4d4b96f334bf110de43, type: 2}
+    - target: {fileID: 751491829345920855, guid: bcded929b0ed32342aa35b6319f4cdb5, type: 3}
+      propertyPath: m_hasFontAssetChanged
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1423532379844572495, guid: bcded929b0ed32342aa35b6319f4cdb5, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: bf69d0f3c509acd409367f1c2a7660c1, type: 3}
     - target: {fileID: 1728170821102284331, guid: bcded929b0ed32342aa35b6319f4cdb5, type: 3}
       propertyPath: m_IsActive
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1771816900011810416, guid: bcded929b0ed32342aa35b6319f4cdb5, type: 3}
       propertyPath: m_Type
@@ -1647,7 +1671,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3718026242265294461, guid: bcded929b0ed32342aa35b6319f4cdb5, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 4759822627067392144, guid: bcded929b0ed32342aa35b6319f4cdb5, type: 3}
       propertyPath: m_fontSize
@@ -1700,6 +1724,26 @@ PrefabInstance:
     - target: {fileID: 6026607504211605822, guid: bcded929b0ed32342aa35b6319f4cdb5, type: 3}
       propertyPath: m_AnchoredPosition.y
       value: -68.7482
+      objectReference: {fileID: 0}
+    - target: {fileID: 6101227836541939016, guid: bcded929b0ed32342aa35b6319f4cdb5, type: 3}
+      propertyPath: m_text
+      value: "\u5730\u7344"
+      objectReference: {fileID: 0}
+    - target: {fileID: 6101227836541939016, guid: bcded929b0ed32342aa35b6319f4cdb5, type: 3}
+      propertyPath: m_fontAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: f67b50600172b4d4b96f334bf110de43, type: 2}
+    - target: {fileID: 6101227836541939016, guid: bcded929b0ed32342aa35b6319f4cdb5, type: 3}
+      propertyPath: m_sharedMaterial
+      value: 
+      objectReference: {fileID: 663661562831624518, guid: f67b50600172b4d4b96f334bf110de43, type: 2}
+    - target: {fileID: 6101227836541939016, guid: bcded929b0ed32342aa35b6319f4cdb5, type: 3}
+      propertyPath: m_hasFontAssetChanged
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6147111551486717289, guid: bcded929b0ed32342aa35b6319f4cdb5, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: -6
       objectReference: {fileID: 0}
     - target: {fileID: 6202762833364241808, guid: bcded929b0ed32342aa35b6319f4cdb5, type: 3}
       propertyPath: m_SizeDelta.x
@@ -1837,6 +1881,10 @@ PrefabInstance:
       propertyPath: m_Sprite
       value: 
       objectReference: {fileID: 21300000, guid: 7c2c9882dfd7d41438a3e29f0130ac6d, type: 3}
+    - target: {fileID: 9212050933740204622, guid: bcded929b0ed32342aa35b6319f4cdb5, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 501
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects:
     - {fileID: 1499006768336869633, guid: bcded929b0ed32342aa35b6319f4cdb5, type: 3}
@@ -4127,9 +4175,9 @@ MonoBehaviour:
   cucumberPrefab: {fileID: 2958967773987375685, guid: 7601cd538f89c114bbde80a3de58f7c8, type: 3}
   nasuPrefab: {fileID: 897555783379002948, guid: 8be777479593b724887d9f6293ffffb0, type: 3}
   soulColorModels:
-  - {fileID: 919132149155446097, guid: 18e0b01870734d449b2045231ec960e3, type: 3}
-  - {fileID: 919132149155446097, guid: 77311f6028d50754da2ed05875e88c38, type: 3}
-  - {fileID: 919132149155446097, guid: 1a5800adf02f09c47862e7e5159ce5bc, type: 3}
+  - {fileID: 919132149155446097, guid: 7d3a30a6f0249cb42978f24274b8e8b8, type: 3}
+  - {fileID: 919132149155446097, guid: 17f2f1e8e8441094fbdf2e78f1046ea9, type: 3}
+  - {fileID: 919132149155446097, guid: 0e13840c48073de4abc578d98a94ecf6, type: 3}
   soulModelScale: 1.15
   conductorPrefab: {fileID: 919132149155446097, guid: c53f8b5121ecf964bb712c558ed030c9, type: 3}
   conductorScale: 0.7
