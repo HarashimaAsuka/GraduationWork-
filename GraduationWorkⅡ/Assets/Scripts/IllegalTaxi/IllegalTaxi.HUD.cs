@@ -82,7 +82,7 @@ namespace ShoryoumaTaxi
                     new Color(0.88f, 0.21f, 0.29f, hurtT / 0.5f * 0.3f));
             // 背景を少し暗く（まわりを落として、判定のある真ん中を目立たせる）
             if (vignetteTex == null) vignetteTex = MakeTex(128, (x, yy) => { float d = Mathf.Sqrt(x * x / (0.62f * 0.62f) + yy * yy / (0.66f * 0.66f)); return Mathf.Clamp01((d - 0.55f) / 0.45f) * 0.55f; }, new Color(0.02f, 0.01f, 0.04f));
-            if (play || mode == Mode.Title) GUI.DrawTexture(new Rect(0, 0, W, H), vignetteTex);
+            // if (play || mode == Mode.Title) GUI.DrawTexture(new Rect(0, 0, W, H), vignetteTex);
             // 大きな出来事のフラッシュ：白一色にせず、明るい・暗いを交互に
             if (play && hurtFlash > 0) { bool on = Mathf.FloorToInt(Time.unscaledTime * 20) % 2 == 0; Fill(new Rect(0, 0, W, H), on ? new Color(1, 0.96f, 0.88f, 0.55f * Mathf.Min(1, hurtFlash * 4)) : new Color(0, 0, 0, 0.35f * Mathf.Min(1, hurtFlash * 4))); }
 

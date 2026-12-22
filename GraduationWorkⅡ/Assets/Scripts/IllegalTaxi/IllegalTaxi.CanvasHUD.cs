@@ -22,6 +22,8 @@ namespace ShoryoumaTaxi
         [SerializeField] GameObject creditPanel;
         [SerializeField] GameObject nameChangePanel;
 
+        [SerializeField] GameObject farePanel; //1222
+
         [Header("ゲーム中の Text")]
         [SerializeField] TMP_Text stageNameText;
         [SerializeField] TMP_Text fareText;
@@ -241,6 +243,12 @@ namespace ShoryoumaTaxi
             SetPanel(gamePanel, isPlay || isPause);
             SetPanel(pausePanel, isPause);
             SetPanel(resultPanel, isResult);
+
+            SetPanel(gamePanel, isPlay || isPause);
+            SetPanel(pausePanel, isPause);
+            SetPanel(resultPanel, isResult);
+            // ステージ4では運賃パネルを非表示
+            SetPanel(farePanel, st != null && st.no != 4);
 
             // 社名変更画面
             bool isName = mode == Mode.Name;
