@@ -151,8 +151,10 @@ namespace ShoryoumaTaxi
             keyLight = MakeLight("Key Light", LightType.Directional, ModelFactory.Hex(0xfff2e6), 0.9f, 0);
             strobeR = MakeLight("Siren Red", LightType.Point, ModelFactory.Hex(0xff2030), 0, 70f);
             strobeB = MakeLight("Siren Blue", LightType.Point, ModelFactory.Hex(0x2a6aff), 0, 70f);
-            RenderSettings.fog = true; RenderSettings.fogMode = FogMode.Linear;
+            // RenderSettings.fog = true; RenderSettings.fogMode = FogMode.Linear;
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
+            // RenderSettings.ambientMode =    UnityEngine.Rendering.AmbientMode.Flat;
+            // RenderSettings.ambientLight = Color.white;
 
             world = new World(L);
             se = new TaxiSe(gameObject); bgm = new TaxiBgm(gameObject); worldSfx = new Sfx(gameObject);   // 雷・花火の音（World が使う）

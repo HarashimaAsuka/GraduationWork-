@@ -4061,6 +4061,7 @@ MonoBehaviour:
   bossPanel: {fileID: 1821699165}
   creditPanel: {fileID: 1631340897}
   nameChangePanel: {fileID: 2079788744}
+  farePanel: {fileID: 1522820355}
   stageNameText: {fileID: 401653056}
   fareText: {fileID: 2013462554}
   waterText: {fileID: 2050647733}
@@ -4747,6 +4748,11 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1469027620}
   m_CullTransparentMesh: 1
+--- !u!1 &1522820355 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8638707323615239412, guid: bcded929b0ed32342aa35b6319f4cdb5, type: 3}
+  m_PrefabInstance: {fileID: 450407356}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1577423702
 GameObject:
   m_ObjectHideFlags: 0
