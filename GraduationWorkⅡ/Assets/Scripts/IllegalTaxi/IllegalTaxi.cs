@@ -776,7 +776,7 @@ namespace ShoryoumaTaxi
             s.gone = true; s.go.SetActive(false); riders.Add(s.rare); se.Play(se.board); se.Play(se.coins, 0.5f);
             int f = FARE_BY_RARE[s.rare]; fare += f;   // β版：乗せた瞬間に運賃が入る
             Burst(s.x, s.y, s.z, RARE_COL[s.rare], 18, 5); Burst(px, y + 0.8f, pz, 0xffd060, 24, 6);
-            Banner("乗車！", $"{RARE_NAME[s.rare]}　+{f}文", ModelFactory.Hex(0xffd060), 0.9f);
+            // Banner("乗車！", $"{RARE_NAME[s.rare]}　+{f}文", ModelFactory.Hex(0xffd060), 0.9f);
         }
         void Caught(Cop c)
         {
